@@ -12,10 +12,10 @@ APP_NAME="realtime-translation-sagiv"
 LOCATION="germanywestcentral"
 SKU="B1"
 
-# Your API Keys
-DEEPGRAM_KEY="33e73130a976fe2e6b4b7e5bdd0e8f0dddd3e63f"
-DEEPL_KEY="c31a9c44-0fe2-4dbe-b37c-3ed63dc75d48:fx"
-AZURE_SPEECH_KEY="5t5npnHZjpnNOH3WRXLBDDTDu4EZ9mJVXoQlMutmQYpc5oqMztiBJQQJ99BIACPV0roXJ3w3AAAYACOGm1Du"
+# Your API Keys - REPLACE THESE WITH YOUR ACTUAL KEYS
+DEEPGRAM_KEY="your_deepgram_api_key_here"
+DEEPL_KEY="your_deepl_api_key_here"
+AZURE_SPEECH_KEY="your_azure_speech_key_here"
 AZURE_SPEECH_REGION="germanywestcentral"
 
 echo "========================================="
