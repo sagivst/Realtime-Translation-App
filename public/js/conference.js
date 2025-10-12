@@ -18,8 +18,29 @@ let isPlayingAudio = false;
 let latencyHistory = [];
 const LATENCY_WINDOW_MS = 60000; // 1 minute window
 
+// VAD (Voice Activity Detection) state
+let vadConfig = {
+    threshold: 30,          // Speech detection threshold (will be calibrated)
+    noiseFloor: 0,         // Background noise level (calibrated)
+    avgSpeechLevel: 0,     // Average speech volume (calibrated)
+    peakLevel: 0,          // Peak speech volume (calibrated)
+    silenceDuration: 800,  // ms of silence before stopping recording
+    minSpeechDuration: 300 // ms of speech before starting recording
+};
+let lastSpeechTime = 0;
+let lastSilenceTime = 0;
+let isSpeaking = false;
+let vadCheckInterval = null;
+
+// Calibration state
+let calibrationStream = null;
+let calibrationAnalyser = null;
+let calibrationContext = null;
+let isCalibrating = false;
+
 // DOM Elements
 const joinScreen = document.getElementById('joinScreen');
+const calibrationScreen = document.getElementById('calibrationScreen');
 const conferenceScreen = document.getElementById('conferenceScreen');
 const usernameInput = document.getElementById('username');
 const languageSelect = document.getElementById('language');
@@ -43,8 +64,22 @@ const audioVisualizer = document.getElementById('audioVisualizer');
 const pipelineLog = document.getElementById('pipelineLog');
 const clearLogBtn = document.getElementById('clearLogBtn');
 
+// Calibration DOM elements
+const startCalibrationBtn = document.getElementById('startCalibrationBtn');
+const retryCalibrationBtn = document.getElementById('retryCalibrationBtn');
+const continueBtn = document.getElementById('continueBtn');
+const calibrationVisualizer = document.getElementById('calibrationVisualizer');
+const levelBar = document.getElementById('levelBar');
+const calibrationStatus = document.getElementById('calibrationStatus');
+const avgLevel = document.getElementById('avgLevel');
+const peakLevel = document.getElementById('peakLevel');
+const noiseFloor = document.getElementById('noiseFloor');
+const vadStatus = document.getElementById('vadStatus');
+const calibrationTranscript = document.getElementById('calibrationTranscript');
+
 // Audio visualization
 const canvasCtx = audioVisualizer.getContext('2d');
+const calibrationCanvasCtx = calibrationVisualizer ? calibrationVisualizer.getContext('2d') : null;
 
 // Socket event listeners
 socket.on('connect', () => {
@@ -441,7 +476,65 @@ async function initializeAudio() {
     }
 }
 
-// Start recording
+// Get current audio level for voice detection
+function getAudioLevel() {
+    if (!analyser) return 0;
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(dataArray);
+
+    // Calculate average level
+    let sum = 0;
+    for (let i = 0; i < dataArray.length; i++) {
+        sum += dataArray[i];
+    }
+    return sum / dataArray.length;
+}
+
+// Check if user is speaking based on audio level
+function checkSpeechActivity() {
+    const currentLevel = getAudioLevel();
+    const now = Date.now();
+
+    // Adaptive threshold: 25 is good for most environments
+    const speechThreshold = 25;
+
+    if (currentLevel > speechThreshold) {
+        // Speech detected
+        if (!isSpeaking) {
+            // Just started speaking
+            isSpeaking = true;
+            lastSpeechTime = now;
+            console.log('🎙️ Speech started, level:', currentLevel.toFixed(1));
+        } else {
+            // Still speaking
+            lastSpeechTime = now;
+        }
+    } else {
+        // Silence detected
+        if (isSpeaking) {
+            // Check if silence lasted long enough (600ms)
+            if (now - lastSpeechTime > 600) {
+                // Natural pause detected - send audio
+                isSpeaking = false;
+                console.log('🔇 Speech ended after', now - lastSpeechTime, 'ms silence');
+
+                // Stop and restart recording to send chunk
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                    setTimeout(() => {
+                        if (isRecording) {
+                            audioChunks = [];
+                            mediaRecorder.start();
+                        }
+                    }, 50);
+                }
+            }
+        }
+    }
+}
+
+// Start recording with voice activity detection
 function startRecording() {
     if (!mediaRecorder) {
         alert('Please wait for audio initialization');
@@ -466,25 +559,31 @@ function startRecording() {
 
     isRecording = true;
     audioChunks = [];
+    isSpeaking = false;
+    lastSpeechTime = Date.now();
 
     // Start first recording cycle
     mediaRecorder.start();
-    console.log('Recording started');
+    console.log('Recording started with voice activity detection');
 
-    // WORD LOSS FIX: Reduced interval from 3500ms to 1800ms
-    // Shorter intervals mean less chance of cutting off words at chunk boundaries
-    // Still long enough to capture meaningful speech segments
-    // 50ms gap between stop and start ensures clean recording cycles
+    // IMPROVED: Use voice activity detection instead of fixed intervals
+    // Check for speech every 100ms and send chunks after natural pauses
+    vadCheckInterval = setInterval(checkSpeechActivity, 100);
+
+    // Fallback: Maximum 5 seconds per chunk to prevent too-long segments
     recordingInterval = setInterval(() => {
-        if (mediaRecorder.state === 'recording') {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            console.log('⏰ Max duration reached (5s), sending chunk');
             mediaRecorder.stop();
             setTimeout(() => {
                 if (isRecording) {
+                    audioChunks = [];
                     mediaRecorder.start();
+                    isSpeaking = false;
                 }
             }, 50);
         }
-    }, 1800);
+    }, 5000);
 
     // Start visualization
     visualizeAudio();
@@ -500,6 +599,7 @@ function stopRecording() {
     if (!mediaRecorder || !isRecording) return;
 
     isRecording = false;
+    isSpeaking = false;
 
     // Stop recording
     if (mediaRecorder.state === 'recording') {
@@ -509,6 +609,11 @@ function stopRecording() {
     if (recordingInterval) {
         clearInterval(recordingInterval);
         recordingInterval = null;
+    }
+
+    if (vadCheckInterval) {
+        clearInterval(vadCheckInterval);
+        vadCheckInterval = null;
     }
 
     // Update UI

@@ -57,6 +57,81 @@
             </div>
         </div>
 
+        <!-- Calibration Screen -->
+        <div id="calibrationScreen" class="screen">
+            <div class="join-container">
+                <h1>🎙️ Microphone Calibration</h1>
+                <p class="subtitle">Let's optimize your voice detection for better accuracy</p>
+
+                <div class="calibration-content">
+                    <div class="calibration-step active" id="step1">
+                        <h3>Step 1: Microphone Test</h3>
+                        <p>We'll test your microphone levels and voice clarity</p>
+
+                        <div class="audio-level-display">
+                            <canvas id="calibrationVisualizer" width="600" height="120"></canvas>
+                            <div class="level-indicator">
+                                <div class="level-bar" id="levelBar"></div>
+                            </div>
+                        </div>
+
+                        <div class="calibration-status">
+                            <p id="calibrationStatus">Click "Start Calibration" to begin</p>
+                            <div class="audio-stats">
+                                <span>Avg Level: <strong id="avgLevel">-</strong></span>
+                                <span>Peak Level: <strong id="peakLevel">-</strong></span>
+                                <span>Noise Floor: <strong id="noiseFloor">-</strong></span>
+                            </div>
+                        </div>
+
+                        <button id="startCalibrationBtn" class="btn btn-primary btn-large">
+                            Start Calibration
+                        </button>
+                    </div>
+
+                    <div class="calibration-step" id="step2">
+                        <h3>Step 2: Voice Test</h3>
+                        <p>Please read the following phrase clearly:</p>
+
+                        <div class="test-phrase">
+                            <p id="testPhrase">"Hello, my name is [Your Name] and I am testing the microphone for the translation conference."</p>
+                        </div>
+
+                        <div class="recording-feedback">
+                            <div class="recording-indicator" id="recordingIndicator">
+                                <span class="pulse"></span>
+                                <span>Recording...</span>
+                            </div>
+                            <p id="vadStatus">Waiting for speech...</p>
+                        </div>
+
+                        <div class="transcription-preview">
+                            <h4>We heard:</h4>
+                            <p id="calibrationTranscript" class="transcript-text">...</p>
+                        </div>
+
+                        <div class="button-group">
+                            <button id="retryCalibrationBtn" class="btn btn-secondary">
+                                🔄 Try Again
+                            </button>
+                            <button id="continueBtn" class="btn btn-primary" disabled>
+                                Continue to Conference →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="info-box" style="margin-top: 20px;">
+                        <p><strong>Why calibration?</strong></p>
+                        <ul>
+                            <li>Reduces word loss by detecting natural speech pauses</li>
+                            <li>Adapts to your voice volume and speaking pattern</li>
+                            <li>Improves transcription accuracy</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Conference Screen -->
         <div id="conferenceScreen" class="screen">
             <div class="conference-container">
