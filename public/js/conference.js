@@ -350,6 +350,29 @@ joinBtn.addEventListener('click', async () => {
     // Initialize audio for calibration
     await initializeCalibrationAudio();
 
+    // Check if user has previous calibration data
+    const hasExistingCalibration = checkExistingCalibration(username, language);
+
+    if (hasExistingCalibration) {
+        // Skip calibration, go directly to conference
+        calibrationStatus.textContent = '✓ Using previous calibration data';
+        vadStatus.textContent = `Threshold: ${vadConfig.threshold.toFixed(1)} | Ready to join!`;
+
+        // IMPORTANT: Enable Continue button immediately since calibration is skipped
+        continueBtn.disabled = false;
+        continueBtn.style.display = 'inline-block'; // Make visible
+
+        startCalibrationBtn.disabled = true;
+
+        // Show step 2 (with Continue button visible)
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+    } else {
+        // IMPORTANT: Hide Continue button until calibration is complete
+        continueBtn.disabled = true;
+        continueBtn.style.display = 'none';
+    }
+
     // CRITICAL: Enable audio playback with user interaction (required by browsers)
     try {
         console.log('Unlocking audio playback...');
@@ -506,6 +529,105 @@ let calibrationVisualizerInterval = null;
 let currentSentenceIndex = 0;
 let allCalibrationRecordings = [];
 let allCalibrationLevels = [];
+let sentenceTranscriptions = []; // Store transcription for each sentence
+let currentRecordingIndex = 0; // Track which recording we're on (1-10)
+let remainingRecordings = 10; // Countdown of recordings left
+let lastRecordingData = null; // Store last recording in case we need to repeat
+
+// ============================================================================
+// AUDIO FEEDBACK FUNCTIONS - Beeps and TTS Preview
+// ============================================================================
+
+// Play a beep sound (using Web Audio API) - REUSES calibration context for immediate playback
+function playBeep(frequency = 800, duration = 200, type = 'sine') {
+    // Use existing calibration context for immediate playback (no delay)
+    const audioCtx = calibrationContext || new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    oscillator.frequency.value = frequency;
+    oscillator.type = type;
+
+    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration / 1000);
+
+    const startTime = audioCtx.currentTime;
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration / 1000);
+
+    // Return immediately - don't wait for beep to finish
+    return Promise.resolve();
+}
+
+// Play start beep (higher pitch)
+async function playStartBeep() {
+    await playBeep(1000, 150, 'sine');
+}
+
+// Play end beep (lower pitch)
+async function playEndBeep() {
+    await playBeep(600, 200, 'sine');
+}
+
+// Play TTS preview of the calibration sentence
+async function playTTSPreview(text, language) {
+    try {
+        calibrationStatus.textContent = '🔊 Listen: Playing the sentence for you...';
+        vadStatus.textContent = '👂 Pay attention to the pronunciation';
+
+        // Request TTS from server
+        const response = await fetch('/api/tts-preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, language })
+        });
+
+        if (!response.ok) {
+            console.warn('TTS preview not available - no internet connection');
+            calibrationStatus.textContent = '⚠️ No internet - Cannot play audio preview';
+            vadStatus.textContent = 'Read the sentence on screen carefully';
+            await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 sec
+            return;
+        }
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        audio.volume = 1.0;
+
+        return new Promise((resolve) => {
+            audio.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                calibrationStatus.textContent = '✓ Finished playing. Click "I\'m Ready" when you\'re prepared.';
+                resolve();
+            };
+            audio.onerror = () => {
+                URL.revokeObjectURL(audioUrl);
+                console.warn('TTS playback error');
+                calibrationStatus.textContent = '⚠️ Audio playback error';
+                vadStatus.textContent = 'Read the sentence carefully and click when ready';
+                resolve();
+            };
+
+            // Show that audio is playing
+            calibrationStatus.textContent = '🔊 PLAYING: Listen to the correct pronunciation...';
+            audio.play().catch(err => {
+                console.error('Play error:', err);
+                URL.revokeObjectURL(audioUrl);
+                calibrationStatus.textContent = '⚠️ Could not play audio';
+                resolve();
+            });
+        });
+    } catch (error) {
+        console.warn('TTS preview error:', error);
+        calibrationStatus.textContent = '⚠️ TTS unavailable (check internet connection)';
+        vadStatus.textContent = 'Read the sentence carefully';
+        await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+}
 
 // Initialize calibration audio
 async function initializeCalibrationAudio() {
@@ -596,60 +718,208 @@ function visualizeCalibration() {
     }
 }
 
-// Record one sentence during calibration (with repetition)
+// Record one sentence during calibration - FULLY INTERACTIVE VERSION
 async function recordCalibrationSentence(sentenceIndex, sentences, repetition) {
     calibrationLevels = [];
     const sentence = sentences[sentenceIndex];
+    const totalSentences = sentences.length;
+    currentRecordingIndex = (sentenceIndex * 2) + repetition + 1; // 1-10
+    const totalRecordings = totalSentences * 2;
+    remainingRecordings = totalRecordings - currentRecordingIndex + 1;
 
     // Update UI with current sentence
     document.getElementById('testPhrase').textContent = `"${sentence}"`;
-    const repText = repetition > 0 ? ` (repetition ${repetition + 1})` : '';
-    calibrationStatus.textContent = `Sentence ${sentenceIndex + 1} of ${sentences.length}${repText}: Read the text above clearly.`;
-    vadStatus.textContent = 'Recording...';
 
-    // Start visualizing
-    if (!calibrationVisualizerInterval) {
-        calibrationVisualizerInterval = setInterval(visualizeCalibration, 50);
-    }
+    const repLabel = repetition === 0 ? "1st reading" : "2nd reading";
+    calibrationStatus.textContent = `📝 Recording ${currentRecordingIndex}/${totalRecordings}: Sentence ${sentenceIndex + 1} (${repLabel})`;
+    vadStatus.textContent = `📊 ${remainingRecordings} recordings remaining - Click "I'm Ready" when prepared`;
 
-    // Start recording
-    calibrationRecorder = new MediaRecorder(calibrationStream, {
-        mimeType: 'audio/webm',
-        audioBitsPerSecond: 128000
-    });
+    return new Promise(async (mainResolve) => {
+        const readyBtn = document.createElement('button');
+        readyBtn.textContent = '✓ I\'m Ready';
+        readyBtn.className = 'btn btn-success btn-large';
+        readyBtn.style.margin = '20px auto';
+        readyBtn.style.display = 'block';
 
-    const audioChunks = [];
-    calibrationRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-            audioChunks.push(event.data);
-        }
-    };
+        const buttonContainer = document.querySelector('.transcription-preview');
 
-    return new Promise((resolve) => {
-        calibrationRecorder.onstop = async () => {
-            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-            const arrayBuffer = await audioBlob.arrayBuffer();
+        // Clear previous buttons
+        const oldButtons = buttonContainer.querySelectorAll('button');
+        oldButtons.forEach(btn => btn.remove());
 
-            // Store recording and levels
-            allCalibrationRecordings.push({
-                audio: arrayBuffer,
-                levels: [...calibrationLevels],
-                sentence: sentence,
-                sentenceIndex: sentenceIndex,
-                repetition: repetition
+        buttonContainer.appendChild(readyBtn);
+
+        readyBtn.addEventListener('click', async () => {
+            readyBtn.remove();
+
+            // NEW FLOW: Play TTS preview AFTER clicking "I'm Ready"
+            calibrationStatus.textContent = '🔊 Listen to the correct pronunciation...';
+            vadStatus.textContent = '👂 Pay attention - recording will start after this';
+
+            await playTTSPreview(sentence, currentLanguage);
+
+            // IMMEDIATE BEEP after TTS finishes
+            await playStartBeep();
+
+            calibrationStatus.textContent = `🎙️ Recording NOW! Read the sentence clearly...`;
+            vadStatus.textContent = `📢 RECORDING - Speak clearly (will auto-stop after silence)`;
+
+            // Start visualizing
+            if (!calibrationVisualizerInterval) {
+                calibrationVisualizerInterval = setInterval(visualizeCalibration, 50);
+            }
+
+            // Start recording
+            calibrationRecorder = new MediaRecorder(calibrationStream, {
+                mimeType: 'audio/webm',
+                audioBitsPerSecond: 128000
             });
 
-            resolve();
-        };
+            const audioChunks = [];
+            calibrationRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunks.push(event.data);
+                }
+            };
 
-        calibrationRecorder.start();
+            let recordingStartTime = Date.now();
+            let lastSoundTime = Date.now();
+            let hasSoundDetected = false;
 
-        // Record for 15 seconds per sentence (enough time for complex tongue twisters)
-        setTimeout(() => {
-            if (calibrationRecorder && calibrationRecorder.state === 'recording') {
-                calibrationRecorder.stop();
-            }
-        }, 15000);
+            // Monitor silence for auto-stop - IMPROVED THRESHOLDS
+            const silenceCheckInterval = setInterval(() => {
+                const currentLevel = getCalibrationLevel();
+                const elapsed = Date.now() - recordingStartTime;
+
+                // Detect sound - LOWERED threshold for better detection (15 instead of 20)
+                if (currentLevel > 15) {
+                    lastSoundTime = Date.now();
+                    hasSoundDetected = true;
+                }
+
+                // Auto-stop after 1.5 seconds of silence (REDUCED from 2 seconds)
+                const silenceDuration = Date.now() - lastSoundTime;
+                if (hasSoundDetected && silenceDuration > 1500) {
+                    console.log(`✓ Silence detected after ${silenceDuration}ms - stopping recording`);
+                    clearInterval(silenceCheckInterval);
+                    if (calibrationRecorder && calibrationRecorder.state === 'recording') {
+                        calibrationRecorder.stop();
+                    }
+                }
+
+                // Max recording time: 15 seconds (fallback only)
+                if (elapsed > 15000) {
+                    console.log('⚠ Max recording time reached (15s) - stopping');
+                    clearInterval(silenceCheckInterval);
+                    if (calibrationRecorder && calibrationRecorder.state === 'recording') {
+                        calibrationRecorder.stop();
+                    }
+                }
+            }, 100);
+
+            // ADD "NEXT" BUTTON to skip waiting for silence detection
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next →';
+            nextBtn.className = 'btn btn-info';
+            nextBtn.style.margin = '10px auto';
+            nextBtn.style.display = 'block';
+            nextBtn.id = 'skipRecordingBtn';
+
+            buttonContainer.appendChild(nextBtn);
+
+            nextBtn.addEventListener('click', () => {
+                console.log('User clicked Next - stopping recording early');
+                clearInterval(silenceCheckInterval);
+                if (calibrationRecorder && calibrationRecorder.state === 'recording') {
+                    calibrationRecorder.stop();
+                }
+                nextBtn.remove();
+            }, { once: true });
+
+            calibrationRecorder.onstop = async () => {
+                clearInterval(silenceCheckInterval);
+
+                // Remove Next button if still present
+                const remainingNextBtn = document.getElementById('skipRecordingBtn');
+                if (remainingNextBtn) {
+                    remainingNextBtn.remove();
+                }
+
+                // Play end beep
+                await playEndBeep();
+
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const arrayBuffer = await audioBlob.arrayBuffer();
+
+                // Store recording data
+                lastRecordingData = {
+                    audio: arrayBuffer,
+                    audioBlob: audioBlob, // Store blob for playback
+                    levels: [...calibrationLevels],
+                    sentence: sentence,
+                    sentenceIndex: sentenceIndex,
+                    repetition: repetition
+                };
+
+                allCalibrationRecordings.push(lastRecordingData);
+
+                vadStatus.textContent = `✓ Recording complete! Waiting for transcription...`;
+                calibrationStatus.textContent = `⏳ Verifying recording ${currentRecordingIndex}/${totalRecordings}...`;
+
+                // Show play icon and set up playback (doesn't block flow)
+                const playRecordingBtn = document.getElementById('playRecordingBtn');
+                if (playRecordingBtn) {
+                    playRecordingBtn.style.display = 'inline-block';
+
+                    // Remove old listeners
+                    const newPlayBtn = playRecordingBtn.cloneNode(true);
+                    playRecordingBtn.parentNode.replaceChild(newPlayBtn, playRecordingBtn);
+
+                    // Add new listener
+                    newPlayBtn.addEventListener('click', async () => {
+                        const originalText = newPlayBtn.textContent;
+                        newPlayBtn.textContent = '▶️';
+                        newPlayBtn.disabled = true;
+
+                        const audio = new Audio(URL.createObjectURL(audioBlob));
+                        audio.volume = 1.0;
+
+                        audio.onended = () => {
+                            URL.revokeObjectURL(audio.src);
+                            newPlayBtn.textContent = originalText;
+                            newPlayBtn.disabled = false;
+                        };
+
+                        audio.onerror = () => {
+                            URL.revokeObjectURL(audio.src);
+                            newPlayBtn.textContent = '⚠️';
+                            newPlayBtn.disabled = false;
+                        };
+
+                        await audio.play();
+                    });
+                }
+
+                // Send to server for transcription (flow continues immediately)
+                socket.emit('calibration-test', {
+                    audioBuffer: arrayBuffer,
+                    language: currentLanguage,
+                    sentenceIndex: sentenceIndex,
+                    repetition: repetition,
+                    recordingNumber: currentRecordingIndex,
+                    totalRecordings: totalRecordings,
+                    expectedText: sentence
+                });
+
+                // Wait for transcription result (handled by socket.on('calibration-result'))
+                // The result handler will call mainResolve() or show repeat button
+
+                // Store the resolve function so we can call it from the result handler
+                window.currentCalibrationResolve = mainResolve;
+            };
+
+            calibrationRecorder.start();
+        }, { once: true });
     });
 }
 
@@ -660,20 +930,32 @@ startCalibrationBtn.addEventListener('click', async () => {
     allCalibrationRecordings = [];
     allCalibrationLevels = [];
     calibrationLevels = [];
+    calibrationResults = [];
+    calibrationResultsReceived = 0;
+    sentenceTranscriptions = [];
     startCalibrationBtn.disabled = true;
+
+    // Hide retry button during calibration - only show at END
+    retryCalibrationBtn.style.display = 'none';
+    retryCalibrationBtn.disabled = true;
 
     const sentences = CALIBRATION_SENTENCES[currentLanguage];
 
     calibrationStatus.textContent = 'Measuring background noise... Please stay quiet for 3 seconds.';
 
+    // Start visualizer to collect noise levels
+    if (!calibrationVisualizerInterval) {
+        calibrationVisualizerInterval = setInterval(visualizeCalibration, 50);
+    }
+
     // Step 1: Measure noise floor (3 seconds of silence)
     await new Promise(resolve => setTimeout(resolve, 3000));
 
     const noiseLevels = calibrationLevels.slice();
-    const noiseFloorLevel = Math.max(...noiseLevels);
+    const noiseFloorLevel = noiseLevels.length > 0 ? Math.max(...noiseLevels) : 5;  // Default to 5 if no data
     vadConfig.noiseFloor = noiseFloorLevel;
 
-    console.log('✓ Noise floor measured:', noiseFloorLevel.toFixed(1));
+    console.log('✓ Noise floor measured:', noiseFloorLevel.toFixed(1), `(${noiseLevels.length} samples)`);
 
     // Show step 2
     document.getElementById('step1').classList.remove('active');
@@ -756,7 +1038,12 @@ startCalibrationBtn.addEventListener('click', async () => {
 let calibrationResults = [];
 let calibrationResultsReceived = 0;
 
-// Handle calibration transcription result
+// Hide retry button initially (only show at end)
+if (retryCalibrationBtn) {
+    retryCalibrationBtn.style.display = 'none';
+}
+
+// Handle calibration transcription result - IMMEDIATE DISPLAY WITH REPEAT OPTION
 socket.on('calibration-result', (data) => {
     calibrationResultsReceived++;
     const result = {
@@ -774,43 +1061,133 @@ socket.on('calibration-result', (data) => {
     console.log(`  Transcribed: "${result.text}"`);
     console.log(`  Confidence: ${(result.confidence * 100).toFixed(1)}%, Word Accuracy: ${(result.wordAccuracy * 100).toFixed(1)}%`);
 
-    // Update progress
-    const totalExpected = data.totalRecordings || 10; // 5 sentences × 2 repetitions
-    calibrationStatus.textContent = `Verified ${calibrationResultsReceived} of ${totalExpected} recordings...`;
+    // Display ONLY THIS transcription (REPLACE, don't accumulate)
+    const repLabel = result.repetition === 0 ? "1st" : "2nd";
+    const qualityIcon = result.confidence > 0.7 ? '✓' : (result.confidence > 0.4 ? '⚠' : '✗');
+    const displayText = result.text ?
+        `${qualityIcon} Recording ${result.recordingNumber}/${data.totalRecordings || 10}:\n\n"${result.text}"\n\n(${(result.confidence * 100).toFixed(0)}% confidence)` :
+        `✗ Recording ${result.recordingNumber}/${data.totalRecordings || 10}:\n\nNot recognized\n\n(Try repeating this recording)`;
 
-    // When all results are received
+    // ALWAYS REPLACE the text - show ONLY current recording
+    calibrationTranscript.textContent = displayText;
+
+    const totalExpected = data.totalRecordings || 10;
+    remainingRecordings = totalExpected - calibrationResultsReceived;
+
+    // Check if THIS recording needs to be repeated
+    const needsRepeat = !result.text || result.text.length < 5 || result.confidence < 0.4;
+
+    if (needsRepeat) {
+        // Show "Repeat recording" button instead of continuing
+        calibrationStatus.textContent = `⚠ Low quality recording (${(result.confidence * 100).toFixed(0)}% confidence)`;
+        vadStatus.textContent = 'Click "Repeat Recording" to try again, or "Continue" to proceed';
+
+        const buttonContainer = document.querySelector('.transcription-preview');
+        const oldButtons = buttonContainer.querySelectorAll('button');
+        oldButtons.forEach(btn => btn.remove());
+
+        // Add repeat button
+        const repeatBtn = document.createElement('button');
+        repeatBtn.textContent = '🔄 Repeat Recording';
+        repeatBtn.className = 'btn btn-warning btn-large';
+        repeatBtn.style.margin = '10px auto';
+        repeatBtn.style.display = 'block';
+
+        // Add continue button
+        const skipBtn = document.createElement('button');
+        skipBtn.textContent = 'Continue →';
+        skipBtn.className = 'btn btn-secondary';
+        skipBtn.style.margin = '10px auto';
+        skipBtn.style.display = 'block';
+
+        buttonContainer.appendChild(repeatBtn);
+        buttonContainer.appendChild(skipBtn);
+
+        // Repeat button - redo the same recording WITH TTS + BEEP (same as "I'm Ready")
+        repeatBtn.addEventListener('click', async () => {
+            repeatBtn.remove();
+            skipBtn.remove();
+
+            // Remove the last bad recording from the list
+            allCalibrationRecordings.pop();
+            calibrationResults.pop();
+            calibrationResultsReceived--;
+
+            // Get the sentence to repeat from lastRecordingData
+            if (!lastRecordingData || !lastRecordingData.sentence) {
+                console.error('No lastRecordingData available for repeat');
+                if (window.currentCalibrationResolve) {
+                    window.currentCalibrationResolve();
+                }
+                return;
+            }
+
+            const sentence = lastRecordingData.sentence;
+
+            // REPLAY THE FULL FLOW: TTS → Beep → Record
+            calibrationStatus.textContent = '🔊 Listen again to the correct pronunciation...';
+            vadStatus.textContent = '👂 Pay attention - recording will start after this';
+
+            await playTTSPreview(sentence, currentLanguage);
+            await playStartBeep();
+
+            calibrationStatus.textContent = `🎙️ Recording NOW! Read the sentence clearly...`;
+            vadStatus.textContent = `📢 RECORDING - Speak clearly (will auto-stop after silence)`;
+
+            // Call resolve to continue the loop (it will repeat the same sentence/rep)
+            if (window.currentCalibrationResolve) {
+                window.currentCalibrationResolve();
+            }
+        }, { once: true });
+
+        // Skip button - continue to next recording
+        skipBtn.addEventListener('click', () => {
+            repeatBtn.remove();
+            skipBtn.remove();
+
+            if (window.currentCalibrationResolve) {
+                window.currentCalibrationResolve();
+            }
+        }, { once: true });
+
+    } else {
+        // Good recording, continue automatically
+        calibrationStatus.textContent = `✓ Recording ${result.recordingNumber} verified (${(result.confidence * 100).toFixed(0)}% confidence)`;
+        vadStatus.textContent = `✓ ${remainingRecordings} recordings remaining`;
+
+        // Continue to next recording
+        if (window.currentCalibrationResolve) {
+            setTimeout(() => {
+                window.currentCalibrationResolve();
+            }, 500); // Small delay to show the message
+        }
+    }
+
+    // When all results are received - SHOW RETRY BUTTON ONLY AT END
     if (calibrationResultsReceived >= totalExpected) {
-        // Calculate overall quality
-        const validResults = calibrationResults.filter(r => r.text && r.text.length > 10);
+        const validResults = calibrationResults.filter(r => r.text && r.text.length > 5);
         const avgConfidence = validResults.length > 0
             ? validResults.reduce((sum, r) => sum + r.confidence, 0) / validResults.length
             : 0;
 
-        // Show summary
-        const summary = calibrationResults.map((r, i) =>
-            `${i + 1}. ${r.text ? '✓' : '✗'} (${(r.confidence * 100).toFixed(0)}%)`
-        ).join('\n');
-
-        calibrationTranscript.textContent = summary;
-
-        if (validResults.length >= totalExpected * 0.6 && avgConfidence > 0.5) {
-            calibrationStatus.textContent = `✓ Excellent! ${validResults.length}/${totalExpected} sentences recognized clearly.`;
-            vadStatus.textContent = `✓ Average confidence: ${(avgConfidence * 100).toFixed(1)}% - Ready for conference!`;
-            continueBtn.disabled = false;
-        } else if (validResults.length >= totalExpected * 0.4) {
-            calibrationStatus.textContent = `⚠ Moderate quality: ${validResults.length}/${totalExpected} sentences recognized.`;
-            vadStatus.textContent = 'You may try again for better accuracy or continue.';
-            continueBtn.disabled = false;
-            retryCalibrationBtn.disabled = false;
-        } else {
-            calibrationStatus.textContent = `✗ Poor quality: Only ${validResults.length}/${totalExpected} sentences recognized.`;
-            vadStatus.textContent = 'Please try again with clearer pronunciation.';
-            retryCalibrationBtn.disabled = false;
-        }
-
         console.log('✓ Calibration summary:');
         console.log(`  Valid recordings: ${validResults.length}/${totalExpected}`);
         console.log(`  Average confidence: ${(avgConfidence * 100).toFixed(1)}%`);
+
+        calibrationStatus.textContent = `✓ Calibration complete! ${validResults.length}/${totalExpected} recordings recognized.`;
+        vadStatus.textContent = `✓ Average confidence: ${(avgConfidence * 100).toFixed(1)}% - Ready for conference!`;
+
+        // IMPORTANT: Show Continue button now that calibration is complete
+        continueBtn.disabled = false;
+        continueBtn.style.display = 'inline-block';
+        console.log('✓ Continue button enabled - calibration complete');
+
+        // Show retry button at the END if quality is not perfect
+        if (validResults.length < totalExpected * 0.6) {
+            vadStatus.textContent += ' (You can retry for better accuracy)';
+            retryCalibrationBtn.style.display = 'inline-block';
+            retryCalibrationBtn.disabled = false;
+        }
     }
 });
 
@@ -827,6 +1204,7 @@ retryCalibrationBtn.addEventListener('click', () => {
     calibrationResults = [];
     calibrationResultsReceived = 0;
     currentSentenceIndex = 0;
+    sentenceTranscriptions = [];
     calibrationTranscript.textContent = '...';
     continueBtn.disabled = true;
     retryCalibrationBtn.disabled = true;
@@ -836,8 +1214,178 @@ retryCalibrationBtn.addEventListener('click', () => {
     startCalibrationBtn.click();
 });
 
+// ============================================================================
+// CALIBRATION DATA PERSISTENCE - Save and load from localStorage
+// ============================================================================
+
+// Save calibration to localStorage
+function saveCalibrationData() {
+    console.log('🔍 [DEBUG] saveCalibrationData() called');
+    console.log('🔍 [DEBUG] currentUsername:', currentUsername);
+    console.log('🔍 [DEBUG] currentLanguage:', currentLanguage);
+    console.log('🔍 [DEBUG] vadConfig:', vadConfig);
+    console.log('🔍 [DEBUG] calibrationResults length:', calibrationResults.length);
+
+    // Validate that calibration is actually complete
+    if (!vadConfig.threshold || vadConfig.threshold <= 0) {
+        console.error('❌ [DEBUG] Cannot save - calibration not complete (no valid threshold)');
+        return false;
+    }
+
+    if (!calibrationResults || calibrationResults.length === 0) {
+        console.error('❌ [DEBUG] Cannot save - no calibration results');
+        return false;
+    }
+
+    try {
+        const calibrationData = {
+            username: currentUsername,
+            language: currentLanguage,
+            timestamp: Date.now(),
+            vadConfig: {
+                threshold: vadConfig.threshold,
+                noiseFloor: vadConfig.noiseFloor,
+                avgSpeechLevel: vadConfig.avgSpeechLevel,
+                peakLevel: vadConfig.peakLevel
+            },
+            results: calibrationResults
+        };
+
+        const key = `calibration_${currentUsername}_${currentLanguage}`;
+        console.log('🔍 [DEBUG] Storage key:', key);
+        console.log('🔍 [DEBUG] Data to save:', calibrationData);
+
+        localStorage.setItem(key, JSON.stringify(calibrationData));
+
+        // Verify it was saved
+        const savedData = localStorage.getItem(key);
+        console.log('🔍 [DEBUG] Verification - data retrieved from localStorage:', savedData ? 'SUCCESS' : 'FAILED');
+
+        console.log(`✓ Calibration data saved for ${currentUsername} (${currentLanguage})`);
+        return true;
+    } catch (error) {
+        console.error('❌ [DEBUG] Failed to save calibration:', error);
+        console.error('❌ [DEBUG] Error details:', error.name, error.message);
+        return false;
+    }
+}
+
+// Load calibration from localStorage
+function loadCalibrationData(username, language) {
+    console.log('🔍 [DEBUG] loadCalibrationData() called');
+    console.log('🔍 [DEBUG] username:', username, 'language:', language);
+
+    try {
+        const key = `calibration_${username}_${language}`;
+        console.log('🔍 [DEBUG] Looking for key:', key);
+
+        const data = localStorage.getItem(key);
+        console.log('🔍 [DEBUG] Data found:', data ? 'YES' : 'NO');
+
+        if (!data) {
+            console.log('🔍 [DEBUG] No calibration data found in localStorage');
+            return null;
+        }
+
+        const calibrationData = JSON.parse(data);
+        console.log('🔍 [DEBUG] Parsed calibration data:', calibrationData);
+
+        // Check if data is not too old (7 days)
+        const age = Date.now() - calibrationData.timestamp;
+        const maxAge = 7 * 24 * 60 * 60 * 1000; // 7 days
+        console.log('🔍 [DEBUG] Data age:', Math.round(age / (1000 * 60 * 60)), 'hours');
+
+        if (age > maxAge) {
+            console.log('⚠ [DEBUG] Calibration data too old, removing');
+            localStorage.removeItem(key);
+            return null;
+        }
+
+        console.log('✓ [DEBUG] Calibration data loaded successfully');
+        return calibrationData;
+    } catch (error) {
+        console.error('❌ [DEBUG] Failed to load calibration:', error);
+        return null;
+    }
+}
+
+// Apply loaded calibration data
+function applyCalibrationData(data) {
+    vadConfig.threshold = data.vadConfig.threshold;
+    vadConfig.noiseFloor = data.vadConfig.noiseFloor;
+    vadConfig.avgSpeechLevel = data.vadConfig.avgSpeechLevel;
+    vadConfig.peakLevel = data.vadConfig.peakLevel;
+
+    calibrationResults = data.results || [];
+
+    console.log('✓ Applied saved calibration:', vadConfig);
+}
+
+// Check for existing calibration on page load
+function checkExistingCalibration(username, language) {
+    console.log('🔍 [DEBUG] checkExistingCalibration() called');
+    console.log('🔍 [DEBUG] username:', username, 'language:', language);
+
+    const data = loadCalibrationData(username, language);
+
+    if (!data) {
+        console.log('🔍 [DEBUG] No existing calibration found');
+        return false;
+    }
+
+    console.log('✓ [DEBUG] Existing calibration found!');
+
+    const age = Date.now() - data.timestamp;
+    const hours = Math.floor(age / (1000 * 60 * 60));
+    const days = Math.floor(hours / 24);
+
+    let ageText = days > 0 ? `${days} day${days > 1 ? 's' : ''} ago` :
+                  hours > 0 ? `${hours} hour${hours > 1 ? 's' : ''} ago` :
+                  'recently';
+
+    console.log('🔍 [DEBUG] Calibration age:', ageText);
+
+    // Validate that the calibration data has actual values
+    if (!data.vadConfig.threshold || data.vadConfig.threshold <= 0) {
+        console.log('⚠ [DEBUG] Invalid calibration data (no threshold), ignoring');
+        localStorage.removeItem(`calibration_${username}_${language}`);
+        return false;
+    }
+
+    // Also validate noiseFloor and avgSpeechLevel exist
+    if (data.vadConfig.noiseFloor === null || data.vadConfig.noiseFloor === undefined ||
+        data.vadConfig.avgSpeechLevel === null || data.vadConfig.avgSpeechLevel === undefined) {
+        console.log('⚠ [DEBUG] Invalid calibration data (missing noiseFloor or avgSpeechLevel), ignoring');
+        localStorage.removeItem(`calibration_${username}_${language}`);
+        return false;
+    }
+
+    // Show prompt to user
+    const shouldUse = confirm(
+        `Previous calibration found (${ageText}):\n\n` +
+        `Threshold: ${data.vadConfig.threshold.toFixed(1)}\n` +
+        `Noise Floor: ${data.vadConfig.noiseFloor.toFixed(1)}\n` +
+        `Avg Speech: ${data.vadConfig.avgSpeechLevel.toFixed(1)}\n\n` +
+        `Would you like to use this calibration instead of recalibrating?`
+    );
+
+    console.log('🔍 [DEBUG] User choice:', shouldUse ? 'USE EXISTING' : 'RECALIBRATE');
+
+    if (shouldUse) {
+        applyCalibrationData(data);
+        return true;
+    }
+
+    return false;
+}
+
 // Continue to conference after calibration
 continueBtn.addEventListener('click', async () => {
+    console.log('🔍 [DEBUG] Continue button clicked!');
+
+    // Save calibration data
+    saveCalibrationData();
+
     // Stop calibration audio
     if (calibrationStream) {
         calibrationStream.getTracks().forEach(track => track.stop());

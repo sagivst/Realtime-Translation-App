@@ -317,7 +317,9 @@ io.on('connection', (socket) => {
         confidence: confidence,
         wordAccuracy: wordAccuracy,
         sentenceIndex: sentenceIndex || 0,
-        totalSentences: totalSentences || 1,
+        repetition: repetition || 0,
+        recordingNumber: recordingNumber || 0,
+        totalRecordings: totalRecordings || 10,
         expectedText: expectedText || ''
       });
 
@@ -328,7 +330,9 @@ io.on('connection', (socket) => {
         confidence: 0,
         wordAccuracy: 0,
         sentenceIndex: sentenceIndex || 0,
-        totalSentences: totalSentences || 1,
+        repetition: repetition || 0,
+        recordingNumber: recordingNumber || 0,
+        totalRecordings: totalRecordings || 10,
         expectedText: expectedText || ''
       });
     }
@@ -598,6 +602,32 @@ app.get('/health', (req, res) => {
 
 app.get('/api/languages', (req, res) => {
   res.json(languageMap);
+});
+
+// TTS Preview API for calibration
+app.post('/api/tts-preview', express.json(), async (req, res) => {
+  try {
+    const { text, language } = req.body;
+
+    if (!text || !language) {
+      return res.status(400).json({ error: 'Text and language required' });
+    }
+
+    console.log(`[TTS Preview] Generating preview for "${text}" in ${language}`);
+
+    const audioData = await synthesizeSpeech(text, language);
+
+    if (!audioData) {
+      return res.status(500).json({ error: 'TTS generation failed' });
+    }
+
+    res.set('Content-Type', 'audio/mp3');
+    res.send(audioData);
+
+  } catch (error) {
+    console.error('[TTS Preview] Error:', error);
+    res.status(500).json({ error: 'TTS preview error' });
+  }
 });
 
 const PORT = process.env.PORT || 3000;
