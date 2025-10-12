@@ -44,7 +44,8 @@ let isPlayingAudio = false;
 let silenceDetectionInterval = null;
 let silenceDuration = 0;
 let isSpeaking = false;
-const SILENCE_THRESHOLD = 0.01;  // RMS threshold for silence (tunable)
+let speechStartTime = 0;  // Track when speech started
+const SILENCE_THRESHOLD = 0.03;  // RMS threshold for silence (increased from 0.01 to reduce false positives)
 const SILENCE_DURATION_MS = 800;  // ms of silence before sending (tunable)
 const MIN_SPEECH_DURATION_MS = 300; // Minimum speech duration to send
 
@@ -407,6 +408,7 @@ function startRecording() {
     audioChunks = [];
     silenceDuration = 0;
     isSpeaking = false;
+    speechStartTime = 0;  // Reset speech start time
 
     // Start continuous recording with 100ms chunks
     mediaRecorder.start(100);  // timeslice parameter generates chunks every 100ms
@@ -442,14 +444,30 @@ function detectSilence() {
     }
     const rms = Math.sqrt(sum / bufferLength);
 
+    // Log RMS value every second for debugging/tuning (20 checks * 50ms = 1 second)
+    if (Math.random() < 0.05) {  // Log ~5% of the time to avoid spam
+        console.log(`[Silence Detection] RMS: ${rms.toFixed(4)} (threshold: ${SILENCE_THRESHOLD})`);
+    }
+
     // Check if volume is below silence threshold
     if (rms < SILENCE_THRESHOLD) {
         silenceDuration += 50;
 
         // If we've been silent for long enough AND we were speaking before
         if (silenceDuration >= SILENCE_DURATION_MS && isSpeaking) {
-            console.log('[Silence Detection] Silence detected - sending audio');
-            sendBufferedAudio();
+            // Calculate speech duration
+            const speechDuration = Date.now() - speechStartTime;
+
+            // Only send if speech was long enough (prevents sending noise/clicks)
+            if (speechDuration >= MIN_SPEECH_DURATION_MS) {
+                console.log(`[Silence Detection] Silence detected - sending audio (${speechDuration}ms speech)`);
+                sendBufferedAudio();
+            } else {
+                console.log(`[Silence Detection] Speech too short (${speechDuration}ms), ignoring (min: ${MIN_SPEECH_DURATION_MS}ms)`);
+                // Clear audio chunks since we're not sending
+                audioChunks = [];
+            }
+
             isSpeaking = false;
             updateStatus('Processing...', 'processing');
         }
@@ -460,6 +478,7 @@ function detectSilence() {
         if (!isSpeaking) {
             console.log('[Silence Detection] Speech started');
             isSpeaking = true;
+            speechStartTime = Date.now();  // Track when speech started
             updateStatus('Listening...', 'recording');
         }
     }
