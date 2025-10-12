@@ -448,6 +448,22 @@ function startRecording() {
         return;
     }
 
+    // INTERRUPTION FIX: Stop any playing audio when user starts speaking
+    if (isPlayingAudio || audioQueue.length > 0) {
+        console.log('🎙️ User speaking - interrupting playback');
+        if (mobileAudioElement) {
+            try {
+                mobileAudioElement.pause();
+                mobileAudioElement.currentTime = 0;
+            } catch (e) {
+                console.log('Could not pause audio:', e);
+            }
+        }
+        audioQueue = [];
+        isPlayingAudio = false;
+        console.log('✓ Playback interrupted, queue cleared');
+    }
+
     isRecording = true;
     audioChunks = [];
 
@@ -455,10 +471,10 @@ function startRecording() {
     mediaRecorder.start();
     console.log('Recording started');
 
-    // Set up interval to stop/start recording every 3500ms (3.5 seconds)
-    // This creates complete WebM files that Deepgram can process
-    // Longer intervals capture complete sentences instead of fragmenting speech
-    // 100ms gap between stop and start ensures clean recording cycles
+    // WORD LOSS FIX: Reduced interval from 3500ms to 1800ms
+    // Shorter intervals mean less chance of cutting off words at chunk boundaries
+    // Still long enough to capture meaningful speech segments
+    // 50ms gap between stop and start ensures clean recording cycles
     recordingInterval = setInterval(() => {
         if (mediaRecorder.state === 'recording') {
             mediaRecorder.stop();
@@ -466,9 +482,9 @@ function startRecording() {
                 if (isRecording) {
                     mediaRecorder.start();
                 }
-            }, 100);
+            }, 50);
         }
-    }, 3500);
+    }, 1800);
 
     // Start visualization
     visualizeAudio();

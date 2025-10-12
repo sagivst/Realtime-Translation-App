@@ -156,7 +156,7 @@ async function translateText(text, sourceLang, targetLang) {
   }
 }
 
-// Azure TTS function
+// Azure TTS function with SSML for improved fluency
 async function synthesizeSpeech(text, language) {
   if (!azureSpeechKey || !azureSpeechRegion) {
     console.warn('Azure Speech not configured');
@@ -178,14 +178,28 @@ async function synthesizeSpeech(text, language) {
       'ru': 'ru-RU-SvetlanaNeural'
     };
 
-    speechConfig.speechSynthesisVoiceName = voiceMap[language] || voiceMap['en'];
+    const voiceName = voiceMap[language] || voiceMap['en'];
     speechConfig.speechSynthesisOutputFormat = sdk.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3;
 
     const synthesizer = new sdk.SpeechSynthesizer(speechConfig, null);
 
+    // FLUENCY IMPROVEMENT: Use SSML with prosody control for more natural speech
+    // - rate="1.05x": Slightly faster, more conversational pace
+    // - pitch="+2%": Subtle pitch variation for expressiveness
+    // - contour: Natural intonation pattern
+    const ssml = `
+      <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${language}">
+        <voice name="${voiceName}">
+          <prosody rate="1.05" pitch="+2%" contour="(0%,+0%) (25%,+5%) (75%,-3%) (100%,-2%)">
+            ${escapeXml(text)}
+          </prosody>
+        </voice>
+      </speak>
+    `;
+
     return new Promise((resolve, reject) => {
-      synthesizer.speakTextAsync(
-        text,
+      synthesizer.speakSsmlAsync(
+        ssml,
         result => {
           if (result.reason === sdk.ResultReason.SynthesizingAudioCompleted) {
             const audioData = result.audioData;
@@ -206,6 +220,16 @@ async function synthesizeSpeech(text, language) {
     console.error('TTS error:', error);
     return null;
   }
+}
+
+// Helper function to escape XML special characters in SSML
+function escapeXml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 // Socket.io connection handling
