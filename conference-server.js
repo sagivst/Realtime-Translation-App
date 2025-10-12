@@ -14,26 +14,33 @@ const sdk = require('microsoft-cognitiveservices-speech-sdk');
 
 const app = express();
 
-// Create HTTPS server if certificates exist, otherwise HTTP
+// Create HTTP server when on Azure (Azure handles HTTPS), HTTPS server if certificates exist locally
 let server;
-try {
-  const certPath = path.join(__dirname, 'cert.pem');
-  const keyPath = path.join(__dirname, 'key.pem');
+const isAzure = !!process.env.WEBSITE_INSTANCE_ID;
 
-  if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
-    const options = {
-      key: fs.readFileSync(keyPath),
-      cert: fs.readFileSync(certPath)
-    };
-    server = https.createServer(options, app);
-    console.log('✓ HTTPS server configured with SSL certificates');
-  } else {
-    server = http.createServer(app);
-    console.log('⚠ HTTP server (certificates not found)');
-  }
-} catch (error) {
-  console.error('Error loading certificates, falling back to HTTP:', error.message);
+if (isAzure) {
   server = http.createServer(app);
+  console.log('✓ HTTP server (Azure App Service - HTTPS handled by load balancer)');
+} else {
+  try {
+    const certPath = path.join(__dirname, 'cert.pem');
+    const keyPath = path.join(__dirname, 'key.pem');
+
+    if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
+      const options = {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath)
+      };
+      server = https.createServer(options, app);
+      console.log('✓ HTTPS server configured with SSL certificates');
+    } else {
+      server = http.createServer(app);
+      console.log('⚠ HTTP server (certificates not found)');
+    }
+  } catch (error) {
+    console.error('Error loading certificates, falling back to HTTP:', error.message);
+    server = http.createServer(app);
+  }
 }
 
 const io = socketIo(server, {
@@ -86,6 +93,8 @@ async function transcribeAudio(audioBuffer, language) {
 
   try {
     const deepgram = createClient(deepgramApiKey);
+
+    // Deepgram auto-detects format from the buffer
     const { result, error } = await deepgram.listen.prerecorded.transcribeFile(
       audioBuffer,
       {
