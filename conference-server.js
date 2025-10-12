@@ -12,6 +12,9 @@ const { createClient } = require('@deepgram/sdk');
 const deepl = require('deepl-node');
 const sdk = require('microsoft-cognitiveservices-speech-sdk');
 
+// Import HMLCP modules
+const { UserProfile, ULOLayer, PatternExtractor } = require('./hmlcp');
+
 const app = express();
 
 // Create HTTPS server if certificates exist, otherwise HTTP
@@ -63,6 +66,9 @@ if (deeplApiKey) {
 const rooms = new Map();
 const participants = new Map();
 
+// Store user profiles for HMLCP
+const userProfiles = new Map(); // key: userId_language, value: { profile, uloLayer }
+
 // Language mapping for services
 const languageMap = {
   'en': { name: 'English', deepgram: 'en-US', deepl: 'en-US', azure: 'en-US' },
@@ -77,8 +83,8 @@ const languageMap = {
   'ru': { name: 'Russian', deepgram: 'ru', deepl: 'RU', azure: 'ru-RU' }
 };
 
-// Deepgram STT function
-async function transcribeAudio(audioBuffer, language) {
+// Deepgram STT function with HMLCP custom vocabulary support
+async function transcribeAudio(audioBuffer, language, customVocab = []) {
   if (!deepgramApiKey) {
     console.warn('Deepgram API key not set');
     return { text: '[STT not configured]', confidence: 0 };
@@ -86,15 +92,26 @@ async function transcribeAudio(audioBuffer, language) {
 
   try {
     const deepgram = createClient(deepgramApiKey);
+
+    // Build Deepgram options
+    const options = {
+      model: 'nova-2',
+      language: languageMap[language]?.deepgram || 'en-US',
+      smart_format: true,
+      punctuate: true,
+      utterances: false
+    };
+
+    // Add HMLCP custom vocabulary if provided
+    if (customVocab && customVocab.length > 0) {
+      // Deepgram keywords format: "phrase:boost"
+      options.keywords = customVocab.map(v => `${v.phrase}:${v.boost}`);
+      console.log(`[HMLCP] Using ${customVocab.length} custom vocabulary terms for STT`);
+    }
+
     const { result, error } = await deepgram.listen.prerecorded.transcribeFile(
       audioBuffer,
-      {
-        model: 'nova-2',
-        language: languageMap[language]?.deepgram || 'en-US',
-        smart_format: true,
-        punctuate: true,
-        utterances: false
-      }
+      options
     );
 
     if (error) {
@@ -192,6 +209,32 @@ async function synthesizeSpeech(text, language) {
   }
 }
 
+// HMLCP: Get or create user profile with ULO layer
+async function getUserProfile(userId, language) {
+  const key = `${userId}_${language}`;
+
+  if (!userProfiles.has(key)) {
+    try {
+      // Try to load existing profile or create new one
+      const profile = await UserProfile.load(userId, language);
+      const uloLayer = new ULOLayer(profile);
+      const patternExtractor = new PatternExtractor();
+
+      userProfiles.set(key, { profile, uloLayer, patternExtractor });
+      console.log(`[HMLCP] Loaded profile for ${userId} (${language})`);
+    } catch (error) {
+      console.error(`[HMLCP] Error loading profile for ${userId}:`, error);
+      // Create new profile on error
+      const profile = new UserProfile(userId, language);
+      const uloLayer = new ULOLayer(profile);
+      const patternExtractor = new PatternExtractor();
+      userProfiles.set(key, { profile, uloLayer, patternExtractor });
+    }
+  }
+
+  return userProfiles.get(key);
+}
+
 // Socket.io connection handling
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
@@ -272,7 +315,14 @@ io.on('connection', (socket) => {
         timestamp: Date.now()
       });
 
-      // Step 1: Transcribe with Deepgram (STT)
+      // HMLCP: Get user profile and custom vocabulary BEFORE transcription
+      const { profile, uloLayer, patternExtractor } = await getUserProfile(
+        participant.username,
+        participant.language
+      );
+      const customVocab = uloLayer.generateCustomVocabulary();
+
+      // Step 1: Transcribe with Deepgram (STT) using HMLCP custom vocabulary
       timing.sttStart = Date.now();
       console.log(`[${participant.username}] Starting STT (Deepgram)...`);
       socket.emit('pipeline-log', {
@@ -284,7 +334,8 @@ io.on('connection', (socket) => {
 
       const { text: transcription, confidence } = await transcribeAudio(
         Buffer.from(audioBuffer),
-        participant.language
+        participant.language,
+        customVocab  // HMLCP: Pass custom vocabulary to Deepgram
       );
 
       timing.sttEnd = Date.now();
@@ -309,6 +360,27 @@ io.on('connection', (socket) => {
         duration: sttDuration,
         timestamp: Date.now()
       });
+
+      // HMLCP: Apply ULO layer for personalized linguistic processing
+      // (profile already loaded above before transcription)
+      const processedTranscription = uloLayer.apply(transcription);
+
+      // Store transcription sample for future pattern analysis
+      profile.addTextSample(transcription);
+
+      // Log ULO processing if text was modified
+      if (processedTranscription !== transcription) {
+        console.log(`[HMLCP] ULO applied: "${transcription}" → "${processedTranscription}"`);
+        socket.emit('pipeline-log', {
+          type: 'client',
+          stage: 'hmlcp-ulo',
+          message: `Personalized processing applied`,
+          timestamp: Date.now()
+        });
+      }
+
+      // Use processed transcription for translations
+      const finalTranscription = processedTranscription;
 
       // Get all participants in the room
       const room = rooms.get(roomId);
@@ -338,9 +410,9 @@ io.on('connection', (socket) => {
               timestamp: Date.now()
             });
 
-            // Translate text with DeepL
+            // Translate text with DeepL (using processed transcription)
             const translatedText = await translateText(
-              transcription,
+              finalTranscription,
               participant.language,
               targetParticipant.language
             );
@@ -389,7 +461,8 @@ io.on('connection', (socket) => {
 
             // Send to specific participant
             io.to(targetParticipant.id).emit('translated-audio', {
-              originalText: transcription,
+              originalText: finalTranscription, // Use processed version for display
+              rawTranscription: transcription, // Include raw for debugging
               translatedText,
               audioData: audioData ? audioData.toString('base64') : null,
               speakerUsername: participant.username,
@@ -423,9 +496,10 @@ io.on('connection', (socket) => {
 
       await Promise.all(translationPromises);
 
-      // Also send original to speaker for confirmation
+      // Also send processed transcription to speaker for confirmation
       socket.emit('transcription-result', {
-        text: transcription,
+        text: finalTranscription,
+        rawText: transcription,
         confidence,
         language: participant.language
       });
@@ -501,6 +575,144 @@ app.get('/api/languages', (req, res) => {
   res.json(languageMap);
 });
 
+// HMLCP API Endpoints
+app.use(express.json());
+
+// Get user profile stats
+app.get('/api/hmlcp/profile/:userId/:language', async (req, res) => {
+  try {
+    const { userId, language } = req.params;
+    const { profile, uloLayer } = await getUserProfile(userId, language);
+
+    res.json({
+      userId: profile.userId,
+      language: profile.language,
+      created: profile.created,
+      lastUpdated: profile.lastUpdated,
+      tone: profile.tone,
+      avgSentenceLength: profile.avgSentenceLength,
+      directness: profile.directness,
+      ambiguityTolerance: profile.ambiguityTolerance,
+      lexicalBias: profile.lexicalBias,
+      phraseMappings: Object.keys(profile.phraseMap).length,
+      biasTerms: profile.biasTerms.length,
+      samples: profile.textSamples.length + profile.audioSamples.length,
+      corrections: profile.corrections.length,
+      metrics: profile.metrics,
+      uloStats: uloLayer.getStats()
+    });
+  } catch (error) {
+    console.error('[HMLCP API] Error getting profile:', error);
+    res.status(500).json({ error: 'Failed to get profile' });
+  }
+});
+
+// Submit a correction (for learning)
+app.post('/api/hmlcp/correction', async (req, res) => {
+  try {
+    const { userId, language, rawInput, interpretedIntent, correctedIntent } = req.body;
+
+    if (!userId || !language || !rawInput || !correctedIntent) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    const { profile, uloLayer } = await getUserProfile(userId, language);
+
+    // Learn from correction
+    uloLayer.learnFromCorrection(rawInput, interpretedIntent || rawInput, correctedIntent);
+
+    // Save profile
+    await profile.save();
+
+    res.json({
+      success: true,
+      message: 'Correction learned',
+      metrics: profile.metrics,
+      newPhraseMappings: Object.keys(profile.phraseMap).length
+    });
+  } catch (error) {
+    console.error('[HMLCP API] Error submitting correction:', error);
+    res.status(500).json({ error: 'Failed to submit correction' });
+  }
+});
+
+// Analyze profile patterns
+app.post('/api/hmlcp/analyze', async (req, res) => {
+  try {
+    const { userId, language } = req.body;
+
+    if (!userId || !language) {
+      return res.status(400).json({ error: 'Missing userId or language' });
+    }
+
+    const { profile, patternExtractor } = await getUserProfile(userId, language);
+
+    // Extract patterns from collected samples
+    const patterns = patternExtractor.analyze(profile.textSamples);
+
+    // Update profile with extracted patterns
+    profile.tone = patterns.tone;
+    profile.avgSentenceLength = patterns.avgSentenceLength;
+    profile.directness = patterns.directness;
+    profile.ambiguityTolerance = patterns.ambiguityTolerance;
+    profile.lexicalBias = patterns.lexicalBias;
+
+    // Save updated profile
+    await profile.save();
+
+    res.json({
+      success: true,
+      patterns,
+      message: 'Profile patterns analyzed and updated'
+    });
+  } catch (error) {
+    console.error('[HMLCP API] Error analyzing patterns:', error);
+    res.status(500).json({ error: 'Failed to analyze patterns' });
+  }
+});
+
+// Get custom vocabulary for Deepgram
+app.get('/api/hmlcp/vocabulary/:userId/:language', async (req, res) => {
+  try {
+    const { userId, language } = req.params;
+    const { uloLayer } = await getUserProfile(userId, language);
+
+    const vocabulary = uloLayer.generateCustomVocabulary();
+
+    res.json({
+      success: true,
+      vocabulary,
+      count: vocabulary.length
+    });
+  } catch (error) {
+    console.error('[HMLCP API] Error getting vocabulary:', error);
+    res.status(500).json({ error: 'Failed to get vocabulary' });
+  }
+});
+
+// Save profile manually
+app.post('/api/hmlcp/save', async (req, res) => {
+  try {
+    const { userId, language } = req.body;
+
+    if (!userId || !language) {
+      return res.status(400).json({ error: 'Missing userId or language' });
+    }
+
+    const { profile } = await getUserProfile(userId, language);
+    const filePath = await profile.save();
+
+    res.json({
+      success: true,
+      message: 'Profile saved',
+      filePath
+    });
+  } catch (error) {
+    console.error('[HMLCP API] Error saving profile:', error);
+    res.status(500).json({ error: 'Failed to save profile' });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0'; // Listen on all network interfaces
 
@@ -540,4 +752,25 @@ server.listen(PORT, HOST, () => {
     console.log('  Add cert.pem and key.pem for HTTPS support');
   }
   console.log('\n✓ Server is accessible from other devices on your network');
+
+  // HMLCP: Periodic profile saving (every 5 minutes)
+  setInterval(async () => {
+    let savedCount = 0;
+    for (const [key, { profile }] of userProfiles.entries()) {
+      try {
+        await profile.save();
+        savedCount++;
+      } catch (error) {
+        console.error(`[HMLCP] Error saving profile ${key}:`, error.message);
+      }
+    }
+    if (savedCount > 0) {
+      console.log(`[HMLCP] Auto-saved ${savedCount} profile(s)`);
+    }
+  }, 5 * 60 * 1000); // 5 minutes
+
+  console.log('\n[HMLCP] System initialized');
+  console.log('  - User profiles: Auto-save enabled (every 5 min)');
+  console.log('  - ULO Layer: Active for real-time adaptation');
+  console.log('  - Pattern Extraction: Available via API');
 });
