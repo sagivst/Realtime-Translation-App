@@ -425,22 +425,87 @@ clearLogBtn.addEventListener('click', () => {
 // CALIBRATION SYSTEM - Test sentences and VAD threshold calculation
 // ============================================================================
 
-const TEST_SENTENCES = {
-    'en': "Hello, my name is {name} and I am testing the microphone for the translation conference.",
-    'es': "Hola, mi nombre es {name} y estoy probando el micrófono para la conferencia de traducción.",
-    'fr': "Bonjour, je m'appelle {name} et je teste le microphone pour la conférence de traduction.",
-    'de': "Hallo, mein Name ist {name} und ich teste das Mikrofon für die Übersetzungskonferenz.",
-    'it': "Ciao, mi chiamo {name} e sto testando il microfono per la conferenza di traduzione.",
-    'pt': "Olá, meu nome é {name} e estou testando o microfone para a conferência de tradução.",
-    'ja': "こんにちは、私の名前は{name}で、翻訳会議のためにマイクをテストしています。",
-    'ko': "안녕하세요, 제 이름은 {name}이고 번역 회의를 위해 마이크를 테스트하고 있습니다.",
-    'zh': "你好，我的名字是{name}，我正在为翻译会议测试麦克风。",
-    'ru': "Здравствуйте, меня зовут {name}, и я тестирую микрофон для конференции по переводу."
+// Phonetically-balanced calibration sentences for comprehensive speech testing
+// These sentences are designed to cover difficult phonemes and pronunciation patterns
+const CALIBRATION_SENTENCES = {
+    'en': [
+        "The quick brown fox jumps over the lazy dog near the bank.",
+        "She sells seashells by the seashore while ships sail past.",
+        "How much wood would a woodchuck chuck if a woodchuck could chuck wood?",
+        "Peter Piper picked a peck of pickled peppers from the garden.",
+        "The sixth sick sheik's sixth sheep's sick and needs medical attention."
+    ],
+    'es': [
+        "El perro de San Roque no tiene rabo porque Ramón Ramírez se lo ha robado.",
+        "Tres tristes tigres tragaban trigo en un trigal mientras trabajaban.",
+        "Pablito clavó un clavito en la calva de un calvito pequeño.",
+        "Cuando cuentes cuentos cuenta cuantos cuentos cuentas correctamente.",
+        "La gallina degollada y la gallina degolladora están en el gallinero grande."
+    ],
+    'fr': [
+        "Un chasseur sachant chasser doit savoir chasser sans son chien.",
+        "Les chaussettes de l'archiduchesse sont-elles sèches ou archi-sèches?",
+        "Si six scies scient six cyprès, six cent six scies scient six cent six cyprès.",
+        "Je veux et j'exige d'exquises excuses pour cette excuse inexcusable.",
+        "Ton thé t'a-t-il ôté ta toux tenace et ton terrible torticolis?"
+    ],
+    'de': [
+        "Fischers Fritz fischt frische Fische, frische Fische fischt Fischers Fritz.",
+        "Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid in der Brauerei.",
+        "Der Cottbuser Postkutscher putzt den Cottbuser Postkutschkasten sehr sorgfältig.",
+        "Zehn zahme Ziegen zogen zehn Zentner Zucker zum Zoo nach Zürich.",
+        "Wenn Schnecken an Schnecken schlecken merken Schnecken zu ihrem Schrecken dass Schnecken nicht schmecken."
+    ],
+    'it': [
+        "Trentatré trentini entrarono a Trento tutti e trentatré trotterellando rapidamente.",
+        "Sopra la panca la capra campa, sotto la panca la capra crepa sempre.",
+        "Apelle figlio di Apollo fece una palla di pelle di pollo nella bottega.",
+        "Se l'arcivescovo di Costantinopoli si disarcivescoviscostantinopolizzasse vi disarcivescoviscostantinopolizzereste voi?",
+        "Tre tigri contro tre tigri stavano tranquilli in mezzo ai tronchi secchi."
+    ],
+    'pt': [
+        "O rato roeu a roupa do rei de Roma e a rainha com raiva resolveu remendar.",
+        "Um ninho de mafagafos com cinco mafagafinhos quando a mafagafa gafa todos os mafagafinhos gafam.",
+        "O tempo perguntou ao tempo quanto tempo o tempo tem o tempo respondeu que tem tanto tempo quanto tempo o tempo tem.",
+        "Três pratos de trigo para três tigres tristes comerem tranquilamente.",
+        "A aranha arranha a jarra e a jarra arranha a aranha na sala grande."
+    ],
+    'ja': [
+        "東京特許許可局長は今日も急遽休暇許可却下を決定しました。",
+        "隣の客はよく柿食う客だと近所の人々が言っていました。",
+        "生麦生米生卵を生で食べるのは生々しい経験です。",
+        "赤巻き紙青巻き紙黄巻き紙が机の上に並んでいます。",
+        "坊主が屏風に上手に坊主の絵を描きました。"
+    ],
+    'ko': [
+        "간장 공장 공장장은 강 공장장이고 된장 공장 공장장은 공 공장장입니다.",
+        "저기 저 콩깍지는 깐 콩깍지인가 안 깐 콩깍지인가 확인해주세요.",
+        "네가 그린 기린 그림은 잘 그린 기린 그림이고 내가 그린 기린 그림은 잘못 그린 기린 그림입니다.",
+        "철수 책상 철 책상이고 영희 책상 나무 책상입니다.",
+        "상표 붙인 큰 깡통은 깡통 두 깡통이고 상표 붙이지 않은 작은 깡통은 깡통 한 깡통입니다."
+    ],
+    'zh': [
+        "四是四十是十四十四是四十四十四只石狮子不能说成十四只石狮子。",
+        "吃葡萄不吐葡萄皮不吃葡萄倒吐葡萄皮这是很奇怪的现象。",
+        "八百标兵奔北坡炮兵并排北边跑炮兵怕把标兵碰标兵怕碰炮兵炮。",
+        "黑化肥发灰会挥发灰化肥发黑会挥发黑化肥挥发会发灰灰化肥挥发会发黑。",
+        "门口有四辆四轮大马车你爱拉哪两辆来拉哪两辆不要拉错了方向。"
+    ],
+    'ru': [
+        "Карл у Клары украл кораллы а Клара у Карла украла кларнет вечером.",
+        "Шла Саша по шоссе и сосала сушку пока солнце светило ярко.",
+        "На дворе трава на траве дрова не руби дрова на траве двора.",
+        "Расскажите про покупки про какие про покупки про покупки про покупки про покупочки свои.",
+        "Ехал Грека через реку видит Грека в реке рак сунул Грека руку в реку рак за руку Греку цап."
+    ]
 };
 
 let calibrationLevels = [];
 let calibrationRecorder = null;
 let calibrationVisualizerInterval = null;
+let currentSentenceIndex = 0;
+let allCalibrationRecordings = [];
+let allCalibrationLevels = [];
 
 // Initialize calibration audio
 async function initializeCalibrationAudio() {
@@ -531,40 +596,23 @@ function visualizeCalibration() {
     }
 }
 
-// Start calibration button
-startCalibrationBtn.addEventListener('click', async () => {
-    isCalibrating = true;
+// Record one sentence during calibration (with repetition)
+async function recordCalibrationSentence(sentenceIndex, sentences, repetition) {
     calibrationLevels = [];
-    startCalibrationBtn.disabled = true;
+    const sentence = sentences[sentenceIndex];
 
-    // Show test phrase
-    const testPhrase = TEST_SENTENCES[currentLanguage].replace('{name}', currentUsername);
-    document.getElementById('testPhrase').textContent = `"${testPhrase}"`;
-
-    calibrationStatus.textContent = 'Measuring background noise... Please stay quiet for 3 seconds.';
-
-    // Step 1: Measure noise floor (3 seconds of silence)
-    await new Promise(resolve => setTimeout(resolve, 3000));
-
-    const noiseLevels = calibrationLevels.slice();
-    const noiseFloorLevel = Math.max(...noiseLevels);
-    vadConfig.noiseFloor = noiseFloorLevel;
-
-    console.log('✓ Noise floor measured:', noiseFloorLevel.toFixed(1));
-
-    // Step 2: Voice test
-    calibrationLevels = [];
-    calibrationStatus.textContent = 'Now read the sentence above clearly in a normal voice.';
-    vadStatus.textContent = 'Waiting for speech...';
-
-    // Show step 2
-    document.getElementById('step1').classList.remove('active');
-    document.getElementById('step2').classList.add('active');
+    // Update UI with current sentence
+    document.getElementById('testPhrase').textContent = `"${sentence}"`;
+    const repText = repetition > 0 ? ` (repetition ${repetition + 1})` : '';
+    calibrationStatus.textContent = `Sentence ${sentenceIndex + 1} of ${sentences.length}${repText}: Read the text above clearly.`;
+    vadStatus.textContent = 'Recording...';
 
     // Start visualizing
-    calibrationVisualizerInterval = setInterval(visualizeCalibration, 50);
+    if (!calibrationVisualizerInterval) {
+        calibrationVisualizerInterval = setInterval(visualizeCalibration, 50);
+    }
 
-    // Start recording for transcription
+    // Start recording
     calibrationRecorder = new MediaRecorder(calibrationStream, {
         mimeType: 'audio/webm',
         audioBitsPerSecond: 128000
@@ -577,67 +625,192 @@ startCalibrationBtn.addEventListener('click', async () => {
         }
     };
 
-    calibrationRecorder.onstop = async () => {
-        // Send audio for transcription to verify microphone quality
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        const arrayBuffer = await audioBlob.arrayBuffer();
+    return new Promise((resolve) => {
+        calibrationRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const arrayBuffer = await audioBlob.arrayBuffer();
 
-        socket.emit('calibration-test', {
-            audioBuffer: arrayBuffer,
-            language: currentLanguage
-        });
-    };
+            // Store recording and levels
+            allCalibrationRecordings.push({
+                audio: arrayBuffer,
+                levels: [...calibrationLevels],
+                sentence: sentence,
+                sentenceIndex: sentenceIndex,
+                repetition: repetition
+            });
 
-    calibrationRecorder.start();
+            resolve();
+        };
 
-    // Record for 10 seconds
-    setTimeout(() => {
-        if (calibrationRecorder && calibrationRecorder.state === 'recording') {
-            calibrationRecorder.stop();
-            isCalibrating = false;
-            clearInterval(calibrationVisualizerInterval);
+        calibrationRecorder.start();
 
-            // Calculate optimal threshold
-            if (calibrationLevels.length > 0) {
-                const speechLevels = calibrationLevels.filter(l => l > noiseFloorLevel * 1.5);
-                if (speechLevels.length > 0) {
-                    const avgSpeech = speechLevels.reduce((a, b) => a + b, 0) / speechLevels.length;
-                    const peakSpeech = Math.max(...speechLevels);
-
-                    vadConfig.avgSpeechLevel = avgSpeech;
-                    vadConfig.peakLevel = peakSpeech;
-                    vadConfig.threshold = Math.max(noiseFloorLevel * 2, avgSpeech * 0.4);
-
-                    console.log('✓ Calibration complete:');
-                    console.log('  Noise floor:', noiseFloorLevel.toFixed(1));
-                    console.log('  Avg speech:', avgSpeech.toFixed(1));
-                    console.log('  Peak speech:', peakSpeech.toFixed(1));
-                    console.log('  Threshold:', vadConfig.threshold.toFixed(1));
-
-                    vadStatus.textContent = `✓ Calibration successful! Threshold: ${vadConfig.threshold.toFixed(1)}`;
-                    calibrationStatus.textContent = 'Calibration complete! Waiting for transcription...';
-                } else {
-                    vadStatus.textContent = '⚠ No speech detected. Please try again.';
-                    calibrationStatus.textContent = 'Could not detect speech. Click "Try Again".';
-                    retryCalibrationBtn.disabled = false;
-                }
+        // Record for 15 seconds per sentence (enough time for complex tongue twisters)
+        setTimeout(() => {
+            if (calibrationRecorder && calibrationRecorder.state === 'recording') {
+                calibrationRecorder.stop();
             }
+        }, 15000);
+    });
+}
+
+// Start calibration button - now processes all 5 sentences
+startCalibrationBtn.addEventListener('click', async () => {
+    isCalibrating = true;
+    currentSentenceIndex = 0;
+    allCalibrationRecordings = [];
+    allCalibrationLevels = [];
+    calibrationLevels = [];
+    startCalibrationBtn.disabled = true;
+
+    const sentences = CALIBRATION_SENTENCES[currentLanguage];
+
+    calibrationStatus.textContent = 'Measuring background noise... Please stay quiet for 3 seconds.';
+
+    // Step 1: Measure noise floor (3 seconds of silence)
+    await new Promise(resolve => setTimeout(resolve, 3000));
+
+    const noiseLevels = calibrationLevels.slice();
+    const noiseFloorLevel = Math.max(...noiseLevels);
+    vadConfig.noiseFloor = noiseFloorLevel;
+
+    console.log('✓ Noise floor measured:', noiseFloorLevel.toFixed(1));
+
+    // Show step 2
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active');
+
+    // Step 2: Record all 5 sentences TWICE for better accuracy
+    const REPETITIONS_PER_SENTENCE = 2;
+    for (let i = 0; i < sentences.length; i++) {
+        currentSentenceIndex = i;
+
+        for (let rep = 0; rep < REPETITIONS_PER_SENTENCE; rep++) {
+            // Small pause between recordings
+            if (i > 0 || rep > 0) {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+
+            vadStatus.textContent = `Recording sentence ${i + 1} of ${sentences.length} (reading ${rep + 1}/${REPETITIONS_PER_SENTENCE})...`;
+
+            await recordCalibrationSentence(i, sentences, rep);
+
+            vadStatus.textContent = `✓ Sentence ${i + 1}, reading ${rep + 1} recorded!`;
+            await new Promise(resolve => setTimeout(resolve, 1000));
         }
-    }, 10000);
+    }
+
+    isCalibrating = false;
+    clearInterval(calibrationVisualizerInterval);
+    calibrationVisualizerInterval = null;
+
+    // Calculate optimal threshold from ALL recordings
+    allCalibrationRecordings.forEach(rec => {
+        allCalibrationLevels.push(...rec.levels);
+    });
+
+    if (allCalibrationLevels.length > 0) {
+        const speechLevels = allCalibrationLevels.filter(l => l > noiseFloorLevel * 1.5);
+        if (speechLevels.length > 0) {
+            const avgSpeech = speechLevels.reduce((a, b) => a + b, 0) / speechLevels.length;
+            const peakSpeech = Math.max(...speechLevels);
+
+            vadConfig.avgSpeechLevel = avgSpeech;
+            vadConfig.peakLevel = peakSpeech;
+            // More conservative threshold for better accuracy
+            vadConfig.threshold = Math.max(noiseFloorLevel * 2.5, avgSpeech * 0.35);
+
+            console.log('✓ Comprehensive calibration complete:');
+            console.log('  Sentences recorded:', allCalibrationRecordings.length);
+            console.log('  Total samples:', allCalibrationLevels.length);
+            console.log('  Noise floor:', noiseFloorLevel.toFixed(1));
+            console.log('  Avg speech:', avgSpeech.toFixed(1));
+            console.log('  Peak speech:', peakSpeech.toFixed(1));
+            console.log('  Threshold:', vadConfig.threshold.toFixed(1));
+
+            const totalRecordings = allCalibrationRecordings.length;
+            vadStatus.textContent = `✓ All ${totalRecordings} recordings complete! Threshold: ${vadConfig.threshold.toFixed(1)}`;
+            calibrationStatus.textContent = 'Sending recordings for verification...';
+
+            // Send all recordings to server for transcription verification
+            for (let i = 0; i < allCalibrationRecordings.length; i++) {
+                const rec = allCalibrationRecordings[i];
+                socket.emit('calibration-test', {
+                    audioBuffer: rec.audio,
+                    language: currentLanguage,
+                    sentenceIndex: rec.sentenceIndex,
+                    repetition: rec.repetition,
+                    recordingNumber: i + 1,
+                    totalRecordings: totalRecordings,
+                    expectedText: rec.sentence
+                });
+            }
+        } else {
+            vadStatus.textContent = '⚠ No speech detected in recordings. Please try again.';
+            calibrationStatus.textContent = 'Could not detect speech. Click "Try Again".';
+            retryCalibrationBtn.disabled = false;
+        }
+    }
 });
+
+// Track calibration results
+let calibrationResults = [];
+let calibrationResultsReceived = 0;
 
 // Handle calibration transcription result
 socket.on('calibration-result', (data) => {
-    console.log('Calibration transcription:', data.text);
-    calibrationTranscript.textContent = data.text || '(no speech detected)';
+    calibrationResultsReceived++;
+    const result = {
+        recordingNumber: data.recordingNumber || calibrationResultsReceived,
+        sentenceIndex: data.sentenceIndex || 0,
+        repetition: data.repetition || 0,
+        text: data.text || '',
+        expected: data.expectedText || '',
+        confidence: data.confidence || 0,
+        wordAccuracy: data.wordAccuracy || 0
+    };
+    calibrationResults.push(result);
 
-    if (data.text && data.text.length > 10) {
-        calibrationStatus.textContent = '✓ Great! Your microphone is working well.';
-        continueBtn.disabled = false;
-    } else {
-        calibrationStatus.textContent = '⚠ Weak signal. You may try again or continue anyway.';
-        continueBtn.disabled = false;
-        retryCalibrationBtn.disabled = false;
+    console.log(`Recording ${result.recordingNumber}: Sentence ${result.sentenceIndex + 1}, Rep ${result.repetition + 1}`);
+    console.log(`  Transcribed: "${result.text}"`);
+    console.log(`  Confidence: ${(result.confidence * 100).toFixed(1)}%, Word Accuracy: ${(result.wordAccuracy * 100).toFixed(1)}%`);
+
+    // Update progress
+    const totalExpected = data.totalRecordings || 10; // 5 sentences × 2 repetitions
+    calibrationStatus.textContent = `Verified ${calibrationResultsReceived} of ${totalExpected} recordings...`;
+
+    // When all results are received
+    if (calibrationResultsReceived >= totalExpected) {
+        // Calculate overall quality
+        const validResults = calibrationResults.filter(r => r.text && r.text.length > 10);
+        const avgConfidence = validResults.length > 0
+            ? validResults.reduce((sum, r) => sum + r.confidence, 0) / validResults.length
+            : 0;
+
+        // Show summary
+        const summary = calibrationResults.map((r, i) =>
+            `${i + 1}. ${r.text ? '✓' : '✗'} (${(r.confidence * 100).toFixed(0)}%)`
+        ).join('\n');
+
+        calibrationTranscript.textContent = summary;
+
+        if (validResults.length >= totalExpected * 0.6 && avgConfidence > 0.5) {
+            calibrationStatus.textContent = `✓ Excellent! ${validResults.length}/${totalExpected} sentences recognized clearly.`;
+            vadStatus.textContent = `✓ Average confidence: ${(avgConfidence * 100).toFixed(1)}% - Ready for conference!`;
+            continueBtn.disabled = false;
+        } else if (validResults.length >= totalExpected * 0.4) {
+            calibrationStatus.textContent = `⚠ Moderate quality: ${validResults.length}/${totalExpected} sentences recognized.`;
+            vadStatus.textContent = 'You may try again for better accuracy or continue.';
+            continueBtn.disabled = false;
+            retryCalibrationBtn.disabled = false;
+        } else {
+            calibrationStatus.textContent = `✗ Poor quality: Only ${validResults.length}/${totalExpected} sentences recognized.`;
+            vadStatus.textContent = 'Please try again with clearer pronunciation.';
+            retryCalibrationBtn.disabled = false;
+        }
+
+        console.log('✓ Calibration summary:');
+        console.log(`  Valid recordings: ${validResults.length}/${totalExpected}`);
+        console.log(`  Average confidence: ${(avgConfidence * 100).toFixed(1)}%`);
     }
 });
 
@@ -647,7 +820,13 @@ retryCalibrationBtn.addEventListener('click', () => {
     document.getElementById('step2').classList.remove('active');
     document.getElementById('step1').classList.add('active');
 
+    // Reset all calibration data
     calibrationLevels = [];
+    allCalibrationRecordings = [];
+    allCalibrationLevels = [];
+    calibrationResults = [];
+    calibrationResultsReceived = 0;
+    currentSentenceIndex = 0;
     calibrationTranscript.textContent = '...';
     continueBtn.disabled = true;
     retryCalibrationBtn.disabled = true;

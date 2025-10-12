@@ -282,10 +282,13 @@ io.on('connection', (socket) => {
     });
   });
 
-  // Handle calibration test
+  // Handle calibration test - comprehensive multi-sentence calibration
   socket.on('calibration-test', async (data) => {
-    const { audioBuffer, language } = data;
-    console.log(`[Calibration] Testing microphone for ${language}`);
+    const { audioBuffer, language, sentenceIndex, repetition, recordingNumber, totalRecordings, expectedText } = data;
+    const sentenceNum = (sentenceIndex || 0) + 1;
+    const repNum = (repetition || 0) + 1;
+    console.log(`[Calibration] Recording ${recordingNumber || '?'}/${totalRecordings || '?'}: Sentence ${sentenceNum}, Reading ${repNum} (${language})`);
+    console.log(`[Calibration] Expected: "${expectedText}"`);
 
     try {
       // Transcribe the calibration audio
@@ -294,19 +297,39 @@ io.on('connection', (socket) => {
         language
       );
 
-      console.log(`[Calibration] Transcribed: "${text}" (confidence: ${confidence})`);
+      console.log(`[Calibration] Transcribed: "${text}" (confidence: ${confidence.toFixed(3)})`);
+
+      // Calculate word accuracy if expected text provided
+      let wordAccuracy = 0;
+      if (expectedText && text) {
+        const expectedWords = expectedText.toLowerCase().split(/\s+/);
+        const transcribedWords = text.toLowerCase().split(/\s+/);
+        const matches = transcribedWords.filter(word =>
+          expectedWords.some(expected => expected.includes(word) || word.includes(expected))
+        );
+        wordAccuracy = matches.length / expectedWords.length;
+        console.log(`[Calibration] Word accuracy: ${(wordAccuracy * 100).toFixed(1)}%`);
+      }
 
       // Send result back to client
       socket.emit('calibration-result', {
         text: text,
-        confidence: confidence
+        confidence: confidence,
+        wordAccuracy: wordAccuracy,
+        sentenceIndex: sentenceIndex || 0,
+        totalSentences: totalSentences || 1,
+        expectedText: expectedText || ''
       });
 
     } catch (error) {
       console.error('[Calibration] Error:', error);
       socket.emit('calibration-result', {
         text: '',
-        confidence: 0
+        confidence: 0,
+        wordAccuracy: 0,
+        sentenceIndex: sentenceIndex || 0,
+        totalSentences: totalSentences || 1,
+        expectedText: expectedText || ''
       });
     }
   });
