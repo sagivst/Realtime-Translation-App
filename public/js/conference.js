@@ -420,20 +420,20 @@ function startRecording() {
     mediaRecorder.start();
     console.log('Recording started');
 
-    // Set up interval to stop/start recording every 1450ms
+    // Set up interval to stop/start recording every 3500ms (3.5 seconds)
     // This creates complete WebM files that Deepgram can process
-    // 50ms gap between stop and start is acceptable for real-time translation
+    // Longer intervals capture complete sentences instead of fragmenting speech
+    // 100ms gap between stop and start ensures clean recording cycles
     recordingInterval = setInterval(() => {
         if (mediaRecorder.state === 'recording') {
             mediaRecorder.stop();
             setTimeout(() => {
                 if (isRecording) {
-                    audioChunks = [];
                     mediaRecorder.start();
                 }
-            }, 50);
+            }, 100);
         }
-    }, 1450);
+    }, 3500);
 
     // Start visualization
     visualizeAudio();
