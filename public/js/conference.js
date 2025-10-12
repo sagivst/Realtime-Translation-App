@@ -109,25 +109,17 @@ socket.on('translated-audio', async (data) => {
     // Queue audio for playback if available
     if (data.audioData) {
         try {
-            console.log('📢 Audio data received, base64 length:', data.audioData.length);
             const audioBlob = base64ToBlob(data.audioData, 'audio/mp3');
-            console.log('📢 Audio blob created, size:', audioBlob.size, 'bytes, type:', audioBlob.type);
-
             audioQueue.push(audioBlob);
-            console.log('📢 Audio added to queue. Queue length:', audioQueue.length);
+            console.log('Audio added to queue. Queue length:', audioQueue.length);
 
             // Start playing if not already playing
             if (!isPlayingAudio) {
-                console.log('📢 Starting audio playback from queue...');
                 playNextAudio();
-            } else {
-                console.log('📢 Audio already playing, queued for later');
             }
         } catch (error) {
-            console.error('❌ Error setting up audio:', error);
+            console.error('Error setting up audio:', error);
         }
-    } else {
-        console.warn('⚠ No audio data received in translation');
     }
 });
 
@@ -199,20 +191,8 @@ async function playNextAudio() {
 
     } catch (error) {
         console.error('Error playing audio:', error);
-        console.error('Error name:', error.name);
-        console.error('Error message:', error.message);
-
-        // Provide specific user feedback based on error type
         if (error.name === 'NotAllowedError') {
-            showNotification('⚠ Audio blocked - please click anywhere on the page to enable sound');
-            // Try to unlock audio again
-            unlockAudio();
-        } else if (error.name === 'NotSupportedError') {
-            showNotification('⚠ Audio format not supported by browser');
-        } else if (error.name === 'AbortError') {
-            console.log('Audio playback aborted (normal if user navigated away)');
-        } else {
-            showNotification(`⚠ Audio error: ${error.message}`);
+            showNotification('Tap screen to enable audio playback');
         }
     }
 
@@ -262,38 +242,14 @@ joinBtn.addEventListener('click', async () => {
     // Initialize audio
     await initializeAudio();
 
-    // CRITICAL: Enable audio playback with user interaction (required by browsers)
+    // Enable audio playback with user interaction (required by browsers)
     try {
-        console.log('Unlocking audio playback...');
-
-        // Method 1: Create and play a silent audio to unlock audio playback
+        // Create and play a silent audio to unlock audio playback
         const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD/////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAAAAAA4T/wgAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+5BkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
-        silentAudio.volume = 1.0;
-        const playPromise = silentAudio.play();
-
-        if (playPromise !== undefined) {
-            playPromise
-                .then(() => {
-                    console.log('✓ Audio unlocked successfully!');
-                    showNotification('✓ Audio enabled - you will hear translations');
-                })
-                .catch(e => {
-                    console.warn('Audio unlock failed, but continuing:', e);
-                    // Show a visible message to user
-                    showNotification('⚠ Tap screen if you don\'t hear audio');
-                });
-        }
-
-        // Method 2: Also resume audio context if it exists
-        if (audioContext && audioContext.state === 'suspended') {
-            audioContext.resume().then(() => {
-                console.log('✓ AudioContext resumed');
-            });
-        }
-
+        silentAudio.play().catch(e => console.log('Silent audio play failed:', e));
+        console.log('Audio context unlocked via user interaction');
     } catch (e) {
-        console.error('Could not unlock audio:', e);
-        showNotification('⚠ Click screen to enable audio playback');
+        console.log('Could not unlock audio:', e);
     }
 });
 
@@ -740,31 +696,6 @@ audioPlayer.addEventListener('canplay', () => {
     console.log('Audio player: can play');
 });
 
-// Global audio unlock flag
-let audioUnlocked = false;
-
-// Function to unlock audio (called on any user interaction)
-async function unlockAudio() {
-    if (audioUnlocked) return;
-
-    try {
-        // Play silent audio to unlock
-        const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD/////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAAAAAA4T/wgAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+5BkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
-        silentAudio.volume = 0.1;
-        await silentAudio.play();
-
-        // Resume audio context if suspended
-        if (audioContext && audioContext.state === 'suspended') {
-            await audioContext.resume();
-        }
-
-        audioUnlocked = true;
-        console.log('✓ Audio unlocked via user interaction');
-    } catch (e) {
-        console.log('Audio unlock attempt:', e.name);
-    }
-}
-
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Conference app loaded');
@@ -774,10 +705,4 @@ document.addEventListener('DOMContentLoaded', () => {
     audioPlayer.volume = 1.0;
     audioPlayer.muted = false;
     console.log('Audio player initialized: volume =', audioPlayer.volume, ', muted =', audioPlayer.muted);
-
-    // Add global click listener to unlock audio on ANY user interaction
-    document.addEventListener('click', unlockAudio, { once: false });
-    document.addEventListener('touchstart', unlockAudio, { once: false });
-
-    console.log('Audio unlock listeners registered');
 });
