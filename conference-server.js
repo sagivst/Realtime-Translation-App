@@ -282,6 +282,35 @@ io.on('connection', (socket) => {
     });
   });
 
+  // Handle calibration test
+  socket.on('calibration-test', async (data) => {
+    const { audioBuffer, language } = data;
+    console.log(`[Calibration] Testing microphone for ${language}`);
+
+    try {
+      // Transcribe the calibration audio
+      const { text, confidence } = await transcribeAudio(
+        Buffer.from(audioBuffer),
+        language
+      );
+
+      console.log(`[Calibration] Transcribed: "${text}" (confidence: ${confidence})`);
+
+      // Send result back to client
+      socket.emit('calibration-result', {
+        text: text,
+        confidence: confidence
+      });
+
+    } catch (error) {
+      console.error('[Calibration] Error:', error);
+      socket.emit('calibration-result', {
+        text: '',
+        confidence: 0
+      });
+    }
+  });
+
   // Handle audio stream for transcription
   socket.on('audio-stream', async (data) => {
     const startTime = Date.now();

@@ -319,7 +319,7 @@ async function playNextAudio() {
     }
 }
 
-// Join room functionality
+// Join room functionality - now goes to calibration first
 joinBtn.addEventListener('click', async () => {
     const username = usernameInput.value.trim();
     const language = languageSelect.value;
@@ -339,23 +339,16 @@ joinBtn.addEventListener('click', async () => {
     currentLanguage = language;
     currentRoom = roomId;
 
-    // Join the room
-    socket.emit('join-room', {
-        roomId,
-        username,
-        language
-    });
-
-    // Update UI
+    // Store these for later
     currentRoomId.textContent = roomId;
     currentLanguageDisplay.textContent = getLanguageName(language);
 
-    // Switch to conference screen
+    // Switch to calibration screen FIRST
     joinScreen.classList.remove('active');
-    conferenceScreen.classList.add('active');
+    calibrationScreen.classList.add('active');
 
-    // Initialize audio
-    await initializeAudio();
+    // Initialize audio for calibration
+    await initializeCalibrationAudio();
 
     // CRITICAL: Enable audio playback with user interaction (required by browsers)
     try {
@@ -426,6 +419,280 @@ toggleMicBtn.addEventListener('click', () => {
 // Clear log button
 clearLogBtn.addEventListener('click', () => {
     pipelineLog.innerHTML = '<p class="placeholder">Pipeline events will appear here...</p>';
+});
+
+// ============================================================================
+// CALIBRATION SYSTEM - Test sentences and VAD threshold calculation
+// ============================================================================
+
+const TEST_SENTENCES = {
+    'en': "Hello, my name is {name} and I am testing the microphone for the translation conference.",
+    'es': "Hola, mi nombre es {name} y estoy probando el micrófono para la conferencia de traducción.",
+    'fr': "Bonjour, je m'appelle {name} et je teste le microphone pour la conférence de traduction.",
+    'de': "Hallo, mein Name ist {name} und ich teste das Mikrofon für die Übersetzungskonferenz.",
+    'it': "Ciao, mi chiamo {name} e sto testando il microfono per la conferenza di traduzione.",
+    'pt': "Olá, meu nome é {name} e estou testando o microfone para a conferência de tradução.",
+    'ja': "こんにちは、私の名前は{name}で、翻訳会議のためにマイクをテストしています。",
+    'ko': "안녕하세요, 제 이름은 {name}이고 번역 회의를 위해 마이크를 테스트하고 있습니다.",
+    'zh': "你好，我的名字是{name}，我正在为翻译会议测试麦克风。",
+    'ru': "Здравствуйте, меня зовут {name}, и я тестирую микрофон для конференции по переводу."
+};
+
+let calibrationLevels = [];
+let calibrationRecorder = null;
+let calibrationVisualizerInterval = null;
+
+// Initialize calibration audio
+async function initializeCalibrationAudio() {
+    try {
+        calibrationStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        });
+
+        calibrationContext = new (window.AudioContext || window.webkitAudioContext)();
+        calibrationAnalyser = calibrationContext.createAnalyser();
+        const source = calibrationContext.createMediaStreamSource(calibrationStream);
+        source.connect(calibrationAnalyser);
+        calibrationAnalyser.fftSize = 256;
+
+        console.log('✓ Calibration audio initialized');
+        calibrationStatus.textContent = 'Microphone ready! Click "Start Calibration" to begin.';
+        startCalibrationBtn.disabled = false;
+
+    } catch (error) {
+        console.error('Error initializing calibration audio:', error);
+        calibrationStatus.textContent = 'Error: Could not access microphone';
+        alert('Could not access microphone. Please check permissions.');
+    }
+}
+
+// Get calibration audio level
+function getCalibrationLevel() {
+    if (!calibrationAnalyser) return 0;
+    const dataArray = new Uint8Array(calibrationAnalyser.frequencyBinCount);
+    calibrationAnalyser.getByteFrequencyData(dataArray);
+    let sum = 0;
+    for (let i = 0; i < dataArray.length; i++) {
+        sum += dataArray[i];
+    }
+    return sum / dataArray.length;
+}
+
+// Visualize calibration audio levels
+function visualizeCalibration() {
+    if (!isCalibrating || !calibrationAnalyser) return;
+
+    const level = getCalibrationLevel();
+    calibrationLevels.push(level);
+
+    // Update level bar
+    levelBar.style.width = `${(level / 255) * 100}%`;
+
+    // Update stats
+    if (calibrationLevels.length > 0) {
+        const avg = calibrationLevels.reduce((a, b) => a + b, 0) / calibrationLevels.length;
+        const peak = Math.max(...calibrationLevels);
+        const noise = Math.min(...calibrationLevels);
+
+        avgLevel.textContent = avg.toFixed(1);
+        peakLevel.textContent = peak.toFixed(1);
+        noiseFloor.textContent = noise.toFixed(1);
+    }
+
+    // Draw waveform
+    if (calibrationCanvasCtx) {
+        const bufferLength = calibrationAnalyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        calibrationAnalyser.getByteFrequencyData(dataArray);
+
+        calibrationCanvasCtx.fillStyle = '#f8f9fa';
+        calibrationCanvasCtx.fillRect(0, 0, calibrationVisualizer.width, calibrationVisualizer.height);
+
+        const barWidth = (calibrationVisualizer.width / bufferLength) * 2.5;
+        let barHeight;
+        let x = 0;
+
+        for (let i = 0; i < bufferLength; i++) {
+            barHeight = (dataArray[i] / 255) * calibrationVisualizer.height;
+
+            const gradient = calibrationCanvasCtx.createLinearGradient(0, 0, 0, calibrationVisualizer.height);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+
+            calibrationCanvasCtx.fillStyle = gradient;
+            calibrationCanvasCtx.fillRect(x, calibrationVisualizer.height - barHeight, barWidth, barHeight);
+
+            x += barWidth + 1;
+        }
+    }
+}
+
+// Start calibration button
+startCalibrationBtn.addEventListener('click', async () => {
+    isCalibrating = true;
+    calibrationLevels = [];
+    startCalibrationBtn.disabled = true;
+
+    // Show test phrase
+    const testPhrase = TEST_SENTENCES[currentLanguage].replace('{name}', currentUsername);
+    document.getElementById('testPhrase').textContent = `"${testPhrase}"`;
+
+    calibrationStatus.textContent = 'Measuring background noise... Please stay quiet for 3 seconds.';
+
+    // Step 1: Measure noise floor (3 seconds of silence)
+    await new Promise(resolve => setTimeout(resolve, 3000));
+
+    const noiseLevels = calibrationLevels.slice();
+    const noiseFloorLevel = Math.max(...noiseLevels);
+    vadConfig.noiseFloor = noiseFloorLevel;
+
+    console.log('✓ Noise floor measured:', noiseFloorLevel.toFixed(1));
+
+    // Step 2: Voice test
+    calibrationLevels = [];
+    calibrationStatus.textContent = 'Now read the sentence above clearly in a normal voice.';
+    vadStatus.textContent = 'Waiting for speech...';
+
+    // Show step 2
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active');
+
+    // Start visualizing
+    calibrationVisualizerInterval = setInterval(visualizeCalibration, 50);
+
+    // Start recording for transcription
+    calibrationRecorder = new MediaRecorder(calibrationStream, {
+        mimeType: 'audio/webm',
+        audioBitsPerSecond: 128000
+    });
+
+    const audioChunks = [];
+    calibrationRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+            audioChunks.push(event.data);
+        }
+    };
+
+    calibrationRecorder.onstop = async () => {
+        // Send audio for transcription to verify microphone quality
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const arrayBuffer = await audioBlob.arrayBuffer();
+
+        socket.emit('calibration-test', {
+            audioBuffer: arrayBuffer,
+            language: currentLanguage
+        });
+    };
+
+    calibrationRecorder.start();
+
+    // Record for 10 seconds
+    setTimeout(() => {
+        if (calibrationRecorder && calibrationRecorder.state === 'recording') {
+            calibrationRecorder.stop();
+            isCalibrating = false;
+            clearInterval(calibrationVisualizerInterval);
+
+            // Calculate optimal threshold
+            if (calibrationLevels.length > 0) {
+                const speechLevels = calibrationLevels.filter(l => l > noiseFloorLevel * 1.5);
+                if (speechLevels.length > 0) {
+                    const avgSpeech = speechLevels.reduce((a, b) => a + b, 0) / speechLevels.length;
+                    const peakSpeech = Math.max(...speechLevels);
+
+                    vadConfig.avgSpeechLevel = avgSpeech;
+                    vadConfig.peakLevel = peakSpeech;
+                    vadConfig.threshold = Math.max(noiseFloorLevel * 2, avgSpeech * 0.4);
+
+                    console.log('✓ Calibration complete:');
+                    console.log('  Noise floor:', noiseFloorLevel.toFixed(1));
+                    console.log('  Avg speech:', avgSpeech.toFixed(1));
+                    console.log('  Peak speech:', peakSpeech.toFixed(1));
+                    console.log('  Threshold:', vadConfig.threshold.toFixed(1));
+
+                    vadStatus.textContent = `✓ Calibration successful! Threshold: ${vadConfig.threshold.toFixed(1)}`;
+                    calibrationStatus.textContent = 'Calibration complete! Waiting for transcription...';
+                } else {
+                    vadStatus.textContent = '⚠ No speech detected. Please try again.';
+                    calibrationStatus.textContent = 'Could not detect speech. Click "Try Again".';
+                    retryCalibrationBtn.disabled = false;
+                }
+            }
+        }
+    }, 10000);
+});
+
+// Handle calibration transcription result
+socket.on('calibration-result', (data) => {
+    console.log('Calibration transcription:', data.text);
+    calibrationTranscript.textContent = data.text || '(no speech detected)';
+
+    if (data.text && data.text.length > 10) {
+        calibrationStatus.textContent = '✓ Great! Your microphone is working well.';
+        continueBtn.disabled = false;
+    } else {
+        calibrationStatus.textContent = '⚠ Weak signal. You may try again or continue anyway.';
+        continueBtn.disabled = false;
+        retryCalibrationBtn.disabled = false;
+    }
+});
+
+// Retry calibration
+retryCalibrationBtn.addEventListener('click', () => {
+    // Reset to step 1
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step1').classList.add('active');
+
+    calibrationLevels = [];
+    calibrationTranscript.textContent = '...';
+    continueBtn.disabled = true;
+    retryCalibrationBtn.disabled = true;
+
+    // Restart calibration
+    startCalibrationBtn.disabled = false;
+    startCalibrationBtn.click();
+});
+
+// Continue to conference after calibration
+continueBtn.addEventListener('click', async () => {
+    // Stop calibration audio
+    if (calibrationStream) {
+        calibrationStream.getTracks().forEach(track => track.stop());
+    }
+    if (calibrationContext) {
+        calibrationContext.close();
+    }
+
+    // Join the room
+    socket.emit('join-room', {
+        roomId: currentRoom,
+        username: currentUsername,
+        language: currentLanguage
+    });
+
+    // Switch to conference screen
+    calibrationScreen.classList.remove('active');
+    conferenceScreen.classList.add('active');
+
+    // Initialize conference audio
+    await initializeAudio();
+
+    // Unlock audio
+    try {
+        console.log('Unlocking audio playback...');
+        const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD/////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAAAAAA4T/wgAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+5BkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
+        silentAudio.volume = 1.0;
+        await silentAudio.play();
+        console.log('✓ Audio unlocked');
+        showNotification('✓ Audio enabled - you will hear translations');
+    } catch (e) {
+        console.warn('Audio unlock failed:', e);
+        showNotification('⚠ Tap screen if you don\'t hear audio');
+    }
 });
 
 // Initialize audio context and media recorder
@@ -537,8 +804,8 @@ function checkSpeechActivity() {
     const currentLevel = getAudioLevel();
     const now = Date.now();
 
-    // Adaptive threshold: 25 is good for most environments
-    const speechThreshold = 25;
+    // Use calibrated threshold (default 25 if not calibrated)
+    const speechThreshold = vadConfig.threshold || 25;
 
     if (currentLevel > speechThreshold) {
         // Speech detected
