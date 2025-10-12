@@ -32,6 +32,11 @@ let lastSilenceTime = 0;
 let isSpeaking = false;
 let vadCheckInterval = null;
 
+// Cycle tracking for accurate latency measurement
+let currentCycleId = null;
+let currentCycleStartTime = null;
+let cycleLog = []; // Store all cycle events for export
+
 // Calibration state
 let calibrationStream = null;
 let calibrationAnalyser = null;
@@ -123,21 +128,24 @@ socket.on('transcription-result', (data) => {
 socket.on('translated-audio', async (data) => {
     console.log('Received translation:', data);
 
+    // CYCLE TRACKING: Log when translated audio arrives
+    if (data.cycleId && data.cycleId === currentCycleId) {
+        logCycleEvent('translated-audio-received', {
+            originalText: data.originalText,
+            translatedText: data.translatedText,
+            serverLatency: data.latency,
+            additionalData: {
+                speakerUsername: data.speakerUsername,
+                speakerLanguage: data.speakerLanguage
+            }
+        });
+    }
+
     // Display translation text
     addTranslationToFeed(data);
 
-    // Update latency stat
+    // Update latency statistics (both 5-second and 1-minute windows)
     if (data.latency) {
-        latencyStat.textContent = `${data.latency}ms`;
-
-        // Warn if latency exceeds 2000ms
-        if (data.latency > 2000) {
-            latencyStat.style.color = '#e74c3c';
-        } else {
-            latencyStat.style.color = '#2ecc71';
-        }
-
-        // Update rolling average
         updateLatencyAverage(data.latency);
     }
 
@@ -150,6 +158,13 @@ socket.on('translated-audio', async (data) => {
 
             audioQueue.push(audioBlob);
             console.log('📢 Audio added to queue. Queue length:', audioQueue.length);
+
+            if (data.cycleId && data.cycleId === currentCycleId) {
+                logCycleEvent('audio-queued-for-playback', {
+                    queueLength: audioQueue.length,
+                    audioSize: audioBlob.size
+                });
+            }
 
             // Start playing if not already playing
             if (!isPlayingAudio) {
@@ -233,6 +248,16 @@ async function playNextAudio() {
         if (playPromise !== undefined) {
             await playPromise;
             console.log('✅ Audio playing successfully on mobile!');
+
+            // CYCLE TRACKING: Log playback start - this is the end of the latency cycle
+            if (currentCycleId && currentCycleStartTime) {
+                const totalLatency = Date.now() - currentCycleStartTime;
+                logCycleEvent('playback-start', {
+                    totalLatency: totalLatency,
+                    additionalData: { audioSize: audioBlob.size }
+                });
+                console.log(`[Cycle ${currentCycleId}] ✓ Total latency (speech → playback): ${totalLatency}ms`);
+            }
         }
 
         // Wait for audio to finish
@@ -453,13 +478,29 @@ async function initializeAudio() {
                 // Create complete WebM blob from accumulated chunks
                 const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                 const audioSize = audioBlob.size;
-                console.log('Sending audio blob:', audioSize, 'bytes');
+
+                // CYCLE TRACKING: Generate unique cycle ID for this speech-to-playback cycle
+                currentCycleId = generateCycleId();
+                currentCycleStartTime = Date.now();
+
+                console.log(`[Cycle ${currentCycleId}] Speech started, sending ${audioSize} bytes`);
+                logCycleEvent('speech-start', {
+                    audioSize: audioSize,
+                    additionalData: { format: 'audio/webm' }
+                });
 
                 // Convert to array buffer and send
                 const arrayBuffer = await audioBlob.arrayBuffer();
+
+                logCycleEvent('audio-sent-to-server', {
+                    audioSize: arrayBuffer.byteLength
+                });
+
                 socket.emit('audio-stream', {
                     audioBuffer: arrayBuffer,
-                    roomId: currentRoom
+                    roomId: currentRoom,
+                    cycleId: currentCycleId,
+                    cycleStartTime: currentCycleStartTime
                 });
 
                 // Clear chunks for next recording cycle
@@ -774,7 +815,30 @@ function updateLatencyAverage(latency) {
         now - point.timestamp <= LATENCY_WINDOW_MS
     );
 
-    // Calculate average
+    // Calculate "Last Latency" - average of last 5 seconds
+    const last5SecPoints = latencyHistory.filter(point =>
+        now - point.timestamp <= 5000
+    );
+
+    if (last5SecPoints.length > 0) {
+        const last5SecSum = last5SecPoints.reduce((acc, point) => acc + point.latency, 0);
+        const last5SecAvg = Math.round(last5SecSum / last5SecPoints.length);
+
+        latencyStat.textContent = `${last5SecAvg}ms`;
+
+        // Color code based on latency
+        if (last5SecAvg > 2000) {
+            latencyStat.style.color = '#e74c3c';
+        } else if (last5SecAvg > 1500) {
+            latencyStat.style.color = '#f39c12';
+        } else {
+            latencyStat.style.color = '#2ecc71';
+        }
+    } else {
+        latencyStat.textContent = '-';
+    }
+
+    // Calculate "Avg (1min)" - average of last 60 seconds
     if (latencyHistory.length > 0) {
         const sum = latencyHistory.reduce((acc, point) => acc + point.latency, 0);
         const avg = Math.round(sum / latencyHistory.length);
@@ -827,6 +891,99 @@ function base64ToBlob(base64, contentType) {
     }
 
     return new Blob(byteArrays, { type: contentType });
+}
+
+// Cycle tracking functions for latency measurement
+function generateCycleId() {
+    // Use timestamp + random component for unique cycle ID
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substr(2, 5);
+    return `${timestamp}-${random}`;
+}
+
+function logCycleEvent(eventName, data = {}) {
+    if (!currentCycleId || !currentCycleStartTime) return;
+
+    const now = Date.now();
+    const elapsedMs = now - currentCycleStartTime;
+
+    const logEntry = {
+        cycleId: currentCycleId,
+        cycleStartTime: currentCycleStartTime,
+        eventName: eventName,
+        eventTimestamp: now,
+        elapsedMs: elapsedMs,
+        roomId: currentRoom || '',
+        username: currentUsername || '',
+        language: currentLanguage || '',
+        ...data
+    };
+
+    cycleLog.push(logEntry);
+    console.log(`[Cycle ${currentCycleId}] +${elapsedMs}ms: ${eventName}`, data);
+}
+
+// Export logs to CSV for analysis
+function exportLogsToCSV() {
+    if (cycleLog.length === 0) {
+        alert('No log data to export');
+        return;
+    }
+
+    // CSV headers
+    const headers = [
+        'Cycle ID',
+        'Cycle Start Time',
+        'Event Name',
+        'Event Timestamp',
+        'Elapsed from Start (ms)',
+        'Room ID',
+        'Username',
+        'Language',
+        'Original Text',
+        'Translated Text',
+        'Duration (ms)',
+        'Additional Data'
+    ];
+
+    // Convert log entries to CSV rows
+    const rows = cycleLog.map(entry => {
+        const cycleStartDate = new Date(entry.cycleStartTime).toISOString();
+        const eventDate = new Date(entry.eventTimestamp).toISOString();
+
+        return [
+            entry.cycleId || '',
+            cycleStartDate,
+            entry.eventName || '',
+            eventDate,
+            entry.elapsedMs || '',
+            entry.roomId || '',
+            entry.username || '',
+            entry.language || '',
+            entry.originalText ? `"${entry.originalText.replace(/"/g, '""')}"` : '',
+            entry.translatedText ? `"${entry.translatedText.replace(/"/g, '""')}"` : '',
+            entry.duration || '',
+            entry.additionalData ? JSON.stringify(entry.additionalData) : ''
+        ].join(',');
+    });
+
+    // Combine headers and rows
+    const csv = [headers.join(','), ...rows].join('\n');
+
+    // Create blob and download
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+
+    link.setAttribute('href', url);
+    link.setAttribute('download', `translation-performance-${Date.now()}.csv`);
+    link.style.visibility = 'hidden';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    console.log(`✓ Exported ${cycleLog.length} log entries to CSV`);
 }
 
 function addPipelineLog(data) {

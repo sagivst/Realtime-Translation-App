@@ -285,7 +285,7 @@ io.on('connection', (socket) => {
   // Handle audio stream for transcription
   socket.on('audio-stream', async (data) => {
     const startTime = Date.now();
-    const { audioBuffer, roomId } = data;
+    const { audioBuffer, roomId, cycleId, cycleStartTime } = data;
     const participant = participants.get(socket.id);
 
     if (!participant) return;
@@ -440,6 +440,8 @@ io.on('connection', (socket) => {
               speakerUsername: participant.username,
               speakerLanguage: participant.language,
               latency: totalLatency,
+              cycleId: cycleId,
+              cycleStartTime: cycleStartTime,
               timing: {
                 stt: sttDuration,
                 translation: transDuration,
