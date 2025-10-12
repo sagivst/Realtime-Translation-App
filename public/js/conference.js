@@ -141,7 +141,10 @@ socket.on('pipeline-log', (data) => {
     addPipelineLog(data);
 });
 
-// Audio playback queue system (mobile-compatible)
+// Dedicated mobile audio element (reused for better mobile compatibility)
+let mobileAudioElement = null;
+
+// Audio playback queue system (mobile-compatible with iOS Safari fix)
 async function playNextAudio() {
     if (audioQueue.length === 0) {
         isPlayingAudio = false;
@@ -153,33 +156,48 @@ async function playNextAudio() {
     const audioBlob = audioQueue.shift();
 
     try {
-        // Create a NEW audio element for each playback (better for mobile)
-        const audio = new Audio();
+        // Create or reuse audio element
+        if (!mobileAudioElement) {
+            mobileAudioElement = new Audio();
+            mobileAudioElement.setAttribute('playsinline', 'true');
+            mobileAudioElement.setAttribute('webkit-playsinline', 'true');
+            console.log('Created mobile audio element');
+        }
+
         const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = mobileAudioElement;
 
         // Configure for maximum volume and loudspeaker on mobile
         audio.volume = 1.0;
         audio.muted = false;
 
+        // iOS Safari specific: Set these attributes for loudspeaker
+        audio.setAttribute('x-webkit-airplay', 'allow');
+
         // Set audio to use loudspeaker on mobile devices
         if (audio.setSinkId) {
             try {
                 await audio.setSinkId('default');
+                console.log('Audio sink set to default (loudspeaker)');
             } catch (e) {
                 console.log('setSinkId not supported:', e);
             }
         }
 
         audio.src = audioUrl;
-        audio.preload = 'auto';
+        audio.load(); // Force load on mobile
 
-        console.log('Starting audio playback...');
+        console.log('📱 Starting mobile audio playback...');
+        console.log('📱 Audio blob size:', audioBlob.size, 'bytes');
+        console.log('📱 Audio URL:', audioUrl.substring(0, 50) + '...');
 
-        // Play the audio
+        // iOS Safari: Must call play() synchronously after user gesture
+        // Android: Same requirement
         const playPromise = audio.play();
+
         if (playPromise !== undefined) {
             await playPromise;
-            console.log('Audio playing successfully');
+            console.log('✅ Audio playing successfully on mobile!');
         }
 
         // Wait for audio to finish
@@ -192,21 +210,38 @@ async function playNextAudio() {
 
             audio.onerror = (e) => {
                 console.error('Audio playback error:', e, audio.error);
+                if (audio.error) {
+                    console.error('Error code:', audio.error.code);
+                    console.error('Error message:', audio.error.message);
+                }
                 URL.revokeObjectURL(audioUrl);
                 reject(e);
             };
+
+            // Timeout after 30 seconds
+            setTimeout(() => {
+                if (audio && !audio.ended) {
+                    console.warn('Audio playback timeout after 30s');
+                    URL.revokeObjectURL(audioUrl);
+                    resolve();
+                }
+            }, 30000);
         });
 
     } catch (error) {
-        console.error('Error playing audio:', error);
+        console.error('❌ Error playing audio:', error);
         console.error('Error name:', error.name);
         console.error('Error message:', error.message);
 
         // Provide specific user feedback based on error type
         if (error.name === 'NotAllowedError') {
-            showNotification('⚠ Audio blocked - please click anywhere on the page to enable sound');
+            showNotification('⚠ Tap screen to enable audio');
             // Try to unlock audio again
-            unlockAudio();
+            await unlockAudio();
+            // Retry once
+            if (audioQueue.length === 0 && audioBlob) {
+                audioQueue.unshift(audioBlob);
+            }
         } else if (error.name === 'NotSupportedError') {
             showNotification('⚠ Audio format not supported by browser');
         } else if (error.name === 'AbortError') {
@@ -218,7 +253,7 @@ async function playNextAudio() {
 
     // Play next audio in queue
     if (audioQueue.length > 0) {
-        playNextAudio();
+        setTimeout(() => playNextAudio(), 100); // Small delay for mobile
     } else {
         isPlayingAudio = false;
     }
@@ -745,17 +780,28 @@ let audioUnlocked = false;
 
 // Function to unlock audio (called on any user interaction)
 async function unlockAudio() {
-    if (audioUnlocked) return;
-
     try {
         // Play silent audio to unlock
         const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD/////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAAAAAA4T/wgAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+5BkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
         silentAudio.volume = 0.1;
+        silentAudio.setAttribute('playsinline', 'true');
         await silentAudio.play();
 
         // Resume audio context if suspended
         if (audioContext && audioContext.state === 'suspended') {
             await audioContext.resume();
+            console.log('✓ AudioContext resumed');
+        }
+
+        // Create mobile audio element early (iOS Safari requirement)
+        if (!mobileAudioElement) {
+            mobileAudioElement = new Audio();
+            mobileAudioElement.setAttribute('playsinline', 'true');
+            mobileAudioElement.setAttribute('webkit-playsinline', 'true');
+            mobileAudioElement.setAttribute('x-webkit-airplay', 'allow');
+            mobileAudioElement.volume = 1.0;
+            mobileAudioElement.muted = false;
+            console.log('✓ Mobile audio element created');
         }
 
         audioUnlocked = true;
