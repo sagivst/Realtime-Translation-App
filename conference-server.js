@@ -12,28 +12,38 @@ const { createClient } = require('@deepgram/sdk');
 const deepl = require('deepl-node');
 const sdk = require('microsoft-cognitiveservices-speech-sdk');
 
+// Import punctuation restoration
+const PunctuationRestorer = require('./punctuation');
+
 const app = express();
 
-// Create HTTPS server if certificates exist, otherwise HTTP
+// Create HTTP server when on Azure (Azure handles HTTPS), HTTPS server if certificates exist locally
 let server;
-try {
-  const certPath = path.join(__dirname, 'cert.pem');
-  const keyPath = path.join(__dirname, 'key.pem');
+const isAzure = !!process.env.WEBSITE_INSTANCE_ID;
 
-  if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
-    const options = {
-      key: fs.readFileSync(keyPath),
-      cert: fs.readFileSync(certPath)
-    };
-    server = https.createServer(options, app);
-    console.log('✓ HTTPS server configured with SSL certificates');
-  } else {
-    server = http.createServer(app);
-    console.log('⚠ HTTP server (certificates not found)');
-  }
-} catch (error) {
-  console.error('Error loading certificates, falling back to HTTP:', error.message);
+if (isAzure) {
   server = http.createServer(app);
+  console.log('✓ HTTP server (Azure App Service - HTTPS handled by load balancer)');
+} else {
+  try {
+    const certPath = path.join(__dirname, 'cert.pem');
+    const keyPath = path.join(__dirname, 'key.pem');
+
+    if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
+      const options = {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath)
+      };
+      server = https.createServer(options, app);
+      console.log('✓ HTTPS server configured with SSL certificates');
+    } else {
+      server = http.createServer(app);
+      console.log('⚠ HTTP server (certificates not found)');
+    }
+  } catch (error) {
+    console.error('Error loading certificates, falling back to HTTP:', error.message);
+    server = http.createServer(app);
+  }
 }
 
 const io = socketIo(server, {
@@ -59,9 +69,15 @@ if (deeplApiKey) {
   translator = new deepl.Translator(deeplApiKey);
 }
 
+// Initialize punctuation restorer
+const punctuationRestorer = new PunctuationRestorer();
+
 // Store active rooms and participants
 const rooms = new Map();
 const participants = new Map();
+
+// Store partial segments for each participant to merge fragmented speech
+const participantSegments = new Map();
 
 // Language mapping for services
 const languageMap = {
@@ -302,10 +318,15 @@ io.on('connection', (socket) => {
       }
 
       console.log(`[${participant.username}] Transcribed (${sttDuration}ms): "${transcription}"`);
+
+      // Apply punctuation restoration to improve sentence structure
+      const punctuatedText = punctuationRestorer.restore(transcription);
+      console.log(`[${participant.username}] Punctuated: "${punctuatedText}"`);
+
       socket.emit('pipeline-log', {
         type: 'client',
         stage: 'stt-complete',
-        message: `Speech recognized: "${transcription}"`,
+        message: `Speech recognized: "${punctuatedText}"`,
         duration: sttDuration,
         timestamp: Date.now()
       });
@@ -338,9 +359,9 @@ io.on('connection', (socket) => {
               timestamp: Date.now()
             });
 
-            // Translate text with DeepL
+            // Translate text with DeepL (using punctuated text)
             const translatedText = await translateText(
-              transcription,
+              punctuatedText,
               participant.language,
               targetParticipant.language
             );
@@ -389,7 +410,7 @@ io.on('connection', (socket) => {
 
             // Send to specific participant
             io.to(targetParticipant.id).emit('translated-audio', {
-              originalText: transcription,
+              originalText: punctuatedText,
               translatedText,
               audioData: audioData ? audioData.toString('base64') : null,
               speakerUsername: participant.username,
@@ -423,9 +444,9 @@ io.on('connection', (socket) => {
 
       await Promise.all(translationPromises);
 
-      // Also send original to speaker for confirmation
+      // Also send original to speaker for confirmation (with punctuation)
       socket.emit('transcription-result', {
-        text: transcription,
+        text: punctuatedText,
         confidence,
         language: participant.language
       });
