@@ -463,7 +463,8 @@ async function proceedToConference() {
     currentRoomId.textContent = roomId;
     currentLanguageDisplay.textContent = getLanguageName(language);
 
-    // Switch to conference screen
+    // Switch to conference screen - hide ALL screens first
+    joinScreen.classList.remove('active');
     calibrationOptionsScreen.classList.remove('active');
     conferenceScreen.classList.add('active');
 
