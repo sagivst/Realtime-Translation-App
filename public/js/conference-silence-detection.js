@@ -391,7 +391,7 @@ function showCalibrationOptions(language) {
     const existingProfileOption = document.getElementById('existingProfileOption');
     if (hasProfileForLanguage) {
         existingProfileOption.style.display = 'block';
-        document.getElementById('profileIdDisplay').textContent = voiceProfileId.substring(0, 15) + '...';
+        document.getElementById('profileIdDisplay').textContent = voiceProfileId;
         console.log(`Profile found for ${langName}:`, voiceProfileId);
     } else {
         existingProfileOption.style.display = 'none';
