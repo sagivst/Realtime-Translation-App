@@ -14,29 +14,39 @@ const sdk = require('microsoft-cognitiveservices-speech-sdk');
 
 // Import HMLCP modules
 const { UserProfile, ULOLayer, PatternExtractor } = require('./hmlcp');
+const { applyDefaultProfile } = require('./hmlcp/default-profiles');
 
 const app = express();
 
 // Create HTTPS server if certificates exist, otherwise HTTP
+// But always use HTTP in Azure App Service (Azure handles SSL termination)
 let server;
-try {
-  const certPath = path.join(__dirname, 'cert.pem');
-  const keyPath = path.join(__dirname, 'key.pem');
+const isAzure = !!process.env.WEBSITE_INSTANCE_ID;
 
-  if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
-    const options = {
-      key: fs.readFileSync(keyPath),
-      cert: fs.readFileSync(certPath)
-    };
-    server = https.createServer(options, app);
-    console.log('✓ HTTPS server configured with SSL certificates');
-  } else {
-    server = http.createServer(app);
-    console.log('⚠ HTTP server (certificates not found)');
-  }
-} catch (error) {
-  console.error('Error loading certificates, falling back to HTTP:', error.message);
+if (isAzure) {
+  // Azure App Service - use HTTP (Azure handles HTTPS)
   server = http.createServer(app);
+  console.log('✓ HTTP server for Azure App Service (Azure handles HTTPS termination)');
+} else {
+  try {
+    const certPath = path.join(__dirname, 'cert.pem');
+    const keyPath = path.join(__dirname, 'key.pem');
+
+    if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
+      const options = {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath)
+      };
+      server = https.createServer(options, app);
+      console.log('✓ HTTPS server configured with SSL certificates');
+    } else {
+      server = http.createServer(app);
+      console.log('⚠ HTTP server (certificates not found)');
+    }
+  } catch (error) {
+    console.error('Error loading certificates, falling back to HTTP:', error.message);
+    server = http.createServer(app);
+  }
 }
 
 const io = socketIo(server, {
@@ -520,6 +530,88 @@ io.on('connection', (socket) => {
         timestamp: Date.now()
       });
       socket.emit('error', { message: 'Failed to process audio' });
+    }
+  });
+
+  // Handle voice profile creation (from onboarding)
+  socket.on('create-voice-profile', async (data) => {
+    const { profileId, language, phrasesCount, skipped } = data;
+
+    console.log(`[Onboarding] Creating voice profile: ${profileId} (${language}), skipped: ${skipped}`);
+
+    try {
+      // Initialize HMLCP profile for this user
+      const { profile } = await getUserProfile(profileId, language);
+
+      // If user skipped calibration, apply default language profile
+      if (skipped || phrasesCount === 0) {
+        console.log(`[Onboarding] Applying default ${language} profile (calibration skipped)`);
+        applyDefaultProfile(profile, language);
+        await profile.save();
+      }
+
+      socket.emit('profile-created', {
+        profileId,
+        language,
+        success: true,
+        isDefault: skipped || phrasesCount === 0
+      });
+
+      console.log(`[Onboarding] Profile created: ${profileId}${skipped ? ' (default profile)' : ''}`);
+    } catch (error) {
+      console.error('[Onboarding] Error creating profile:', error);
+      socket.emit('error', { message: 'Failed to create profile' });
+    }
+  });
+
+  // Handle calibration audio (from onboarding)
+  socket.on('calibration-audio', async (data) => {
+    const { audioBuffer, phrase, phraseIndex, language, profileId } = data;
+
+    console.log(`[Onboarding] Calibration audio received: phrase ${phraseIndex + 1}, ${audioBuffer.byteLength} bytes`);
+
+    try {
+      // Transcribe the calibration audio
+      const { text: transcription, confidence } = await transcribeAudio(
+        Buffer.from(audioBuffer),
+        language
+      );
+
+      console.log(`[Onboarding] Calibration phrase ${phraseIndex + 1} transcribed: "${transcription}" (expected: "${phrase}")`);
+
+      // If we have a profile, add this as a calibration sample
+      if (profileId) {
+        const { profile, patternExtractor } = await getUserProfile(profileId, language);
+
+        // Add to profile as a calibration sample
+        profile.addTextSample(transcription);
+        profile.addCalibrationSample(phrase, transcription);
+
+        // Extract patterns if mismatch detected
+        if (transcription.toLowerCase() !== phrase.toLowerCase()) {
+          const pattern = patternExtractor.extractCorrectionPattern(transcription, phrase);
+          if (pattern) {
+            profile.addPattern(pattern);
+            console.log(`[Onboarding] Pattern learned from calibration: ${transcription} → ${phrase}`);
+          }
+        }
+
+        // Save profile after each calibration phrase
+        await profile.save();
+      }
+
+      // Notify client that processing is complete
+      socket.emit('calibration-processed', {
+        phraseIndex,
+        transcription,
+        expectedPhrase: phrase,
+        confidence,
+        success: true
+      });
+
+    } catch (error) {
+      console.error('[Onboarding] Error processing calibration audio:', error);
+      socket.emit('error', { message: 'Failed to process calibration audio' });
     }
   });
 

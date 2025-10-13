@@ -57,6 +57,74 @@
             </div>
         </div>
 
+        <!-- Calibration Options Screen (shown after join but before conference) -->
+        <div id="calibrationOptionsScreen" class="screen">
+            <div class="join-container">
+                <div class="logo">🎤</div>
+                <h1>Voice Calibration Options</h1>
+                <p class="subtitle">Choose how to proceed with <strong id="calibrationLanguageName">your language</strong></p>
+
+                <!-- Option 1: Continue with existing profile -->
+                <div id="existingProfileOption" class="option-section" style="display: none;">
+                    <div class="option-card option-primary">
+                        <div class="option-icon">✅</div>
+                        <h3>Continue with Your Profile</h3>
+                        <p>Use your existing voice calibration for <strong id="profileLangDisplay">this language</strong></p>
+                        <div class="profile-info">
+                            <span class="profile-label">Username:</span>
+                            <span class="profile-value" id="usernameDisplay">Loading...</span>
+                        </div>
+                        <div class="profile-info">
+                            <span class="profile-label">Profile ID:</span>
+                            <span class="profile-value" id="profileIdDisplay">Loading...</span>
+                        </div>
+                        <button id="useExistingProfileBtn" class="btn btn-option btn-primary">
+                            Continue with Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 2: Perform calibration -->
+                <div class="option-section">
+                    <div class="option-card option-highlighted">
+                        <div class="option-badge">RECOMMENDED</div>
+                        <div class="option-icon">🎯</div>
+                        <h3>Perform Voice Calibration</h3>
+                        <p>Get personalized speech recognition (2-3 minutes)</p>
+                        <div class="benefits-list">
+                            <span class="benefit">✨ +10-15% accuracy</span>
+                            <span class="benefit">🎯 Learns your accent</span>
+                            <span class="benefit">🔒 Private & secure</span>
+                        </div>
+                        <button id="startCalibrationFromJoinBtn" class="btn btn-option btn-success">
+                            Start Calibration
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 3: Skip calibration -->
+                <div class="option-section">
+                    <div class="option-card option-simple">
+                        <div class="option-icon">⚡</div>
+                        <h3>Skip Calibration</h3>
+                        <p>Use default settings for <strong id="defaultLangDisplay">this language</strong></p>
+                        <div class="skip-note">
+                            <small>⚠️ You can calibrate later from settings</small>
+                        </div>
+                        <button id="skipCalibrationFromJoinBtn" class="btn btn-option btn-secondary">
+                            Continue Without Calibration
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Info Box -->
+                <div class="info-box-small">
+                    <strong>What is calibration?</strong>
+                    <p>We analyze your voice to improve recognition of your unique accent, pronunciation, and speech patterns.</p>
+                </div>
+            </div>
+        </div>
+
         <!-- Conference Screen -->
         <div id="conferenceScreen" class="screen">
             <div class="conference-container">
@@ -151,6 +219,7 @@
 
     <!-- Socket.io client -->
     <script src="/socket.io/socket.io.js"></script>
+
     <!-- Conference app script with built-in silence detection -->
     <script src="/js/conference-silence-detection.js"></script>
 </body>

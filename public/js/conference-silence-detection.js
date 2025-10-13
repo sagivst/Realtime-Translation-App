@@ -128,13 +128,20 @@ socket.on('translated-audio', async (data) => {
 
     // Update latency stat
     if (data.latency) {
-        latencyStat.textContent = `${data.latency}ms`;
+        console.log('[Latency] Updating latency stats:', data.latency, 'ms');
 
-        // Warn if latency exceeds 2000ms
-        if (data.latency > 2000) {
-            latencyStat.style.color = '#e74c3c';
+        // Check if elements exist (defensive programming for mobile)
+        if (latencyStat) {
+            latencyStat.textContent = `${data.latency}ms`;
+
+            // Warn if latency exceeds 2000ms
+            if (data.latency > 2000) {
+                latencyStat.style.color = '#e74c3c';
+            } else {
+                latencyStat.style.color = '#2ecc71';
+            }
         } else {
-            latencyStat.style.color = '#2ecc71';
+            console.error('[Latency] latencyStat element not found!');
         }
 
         // Update rolling average
@@ -375,11 +382,22 @@ joinBtn.addEventListener('click', async () => {
     showCalibrationOptions(language);
 });
 
-// Show calibration options based on language
+// Show calibration options based on language AND username
 function showCalibrationOptions(language) {
     const voiceProfileId = localStorage.getItem('voiceProfileId');
     const voiceLanguage = localStorage.getItem('voiceLanguage');
-    const hasProfileForLanguage = voiceProfileId && voiceLanguage === language;
+    const voiceUsername = localStorage.getItem('voiceUsername'); // Username associated with the profile
+
+    // Get current username from pending join
+    const currentUsername = pendingJoin ? pendingJoin.username : null;
+
+    // SECURITY: Only show existing profile if ALL of these match:
+    // 1. Profile ID exists
+    // 2. Language matches
+    // 3. Username matches (prevents users from using each other's profiles)
+    const hasMatchingProfile = voiceProfileId &&
+                               voiceLanguage === language &&
+                               voiceUsername === currentUsername;
 
     // Update language-specific text
     const langName = getLanguageName(language);
@@ -387,15 +405,20 @@ function showCalibrationOptions(language) {
     document.getElementById('profileLangDisplay').textContent = langName;
     document.getElementById('defaultLangDisplay').textContent = langName;
 
-    // Show/hide Option #1 based on profile existence for THIS language
+    // Show/hide Option #1 based on complete profile match
     const existingProfileOption = document.getElementById('existingProfileOption');
-    if (hasProfileForLanguage) {
+    if (hasMatchingProfile) {
         existingProfileOption.style.display = 'block';
+        document.getElementById('usernameDisplay').textContent = voiceUsername;
         document.getElementById('profileIdDisplay').textContent = voiceProfileId;
-        console.log(`Profile found for ${langName}:`, voiceProfileId);
+        console.log(`✓ Profile match found - Username: ${voiceUsername}, Language: ${langName}, Profile: ${voiceProfileId}`);
     } else {
         existingProfileOption.style.display = 'none';
-        console.log(`No profile found for ${langName}`);
+        if (voiceProfileId && voiceLanguage === language && voiceUsername !== currentUsername) {
+            console.log(`⚠️ Profile exists for ${langName} but username mismatch (stored: "${voiceUsername}", current: "${currentUsername}")`);
+        } else {
+            console.log(`No matching profile for username "${currentUsername}" + ${langName}`);
+        }
     }
 
     // Switch to calibration options screen
@@ -422,18 +445,20 @@ startCalibrationFromJoinBtn.addEventListener('click', () => {
 skipCalibrationFromJoinBtn.addEventListener('click', async () => {
     console.log('User chose: Skip calibration (use default profile)');
 
-    // Create default profile for this language
+    // Create default profile for this language + username
     const profileId = generateProfileId();
     localStorage.setItem('voiceProfileId', profileId);
     localStorage.setItem('voiceLanguage', pendingJoin.language);
+    localStorage.setItem('voiceUsername', pendingJoin.username); // Link profile to username
     localStorage.setItem('calibrationSkipped', 'true');
 
-    console.log('Creating default profile for', pendingJoin.language);
+    console.log('Creating default profile for', pendingJoin.username, '+', pendingJoin.language);
 
     // Notify server to create a basic profile with defaults
     socket.emit('create-voice-profile', {
         profileId: profileId,
         language: pendingJoin.language,
+        username: pendingJoin.username, // Include username in server profile
         phrasesCount: 0,
         skipped: true
     });
@@ -451,6 +476,10 @@ async function proceedToConference() {
     currentUsername = username;
     currentLanguage = language;
     currentRoom = roomId;
+
+    // Save username to localStorage for future sessions
+    localStorage.setItem('savedUsername', username);
+    console.log('Username saved to localStorage:', username);
 
     // Join the room
     socket.emit('join-room', {
@@ -899,18 +928,27 @@ function updateLatencyAverage(latency) {
         const sum = latencyHistory.reduce((acc, point) => acc + point.latency, 0);
         const avg = Math.round(sum / latencyHistory.length);
 
-        avgLatencyStat.textContent = `${avg}ms`;
+        console.log('[Latency] Average latency (1min):', avg, 'ms (', latencyHistory.length, 'samples)');
 
-        // Color code based on average latency
-        if (avg > 2000) {
-            avgLatencyStat.style.color = '#e74c3c';
-        } else if (avg > 1500) {
-            avgLatencyStat.style.color = '#f39c12';
+        // Check if element exists (defensive programming for mobile)
+        if (avgLatencyStat) {
+            avgLatencyStat.textContent = `${avg}ms`;
+
+            // Color code based on average latency
+            if (avg > 2000) {
+                avgLatencyStat.style.color = '#e74c3c';
+            } else if (avg > 1500) {
+                avgLatencyStat.style.color = '#f39c12';
+            } else {
+                avgLatencyStat.style.color = '#2ecc71';
+            }
         } else {
-            avgLatencyStat.style.color = '#2ecc71';
+            console.error('[Latency] avgLatencyStat element not found!');
         }
     } else {
-        avgLatencyStat.textContent = '-';
+        if (avgLatencyStat) {
+            avgLatencyStat.textContent = '-';
+        }
     }
 }
 
@@ -1050,6 +1088,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {
             console.error('Error processing pending join:', e);
         }
+    }
+
+    // Pre-fill username if saved
+    const savedUsername = localStorage.getItem('savedUsername');
+    if (savedUsername) {
+        usernameInput.value = savedUsername;
+        console.log('Pre-filled username from localStorage:', savedUsername);
     }
 
     // Log profile status

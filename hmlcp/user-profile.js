@@ -80,6 +80,48 @@ class UserProfile {
   }
 
   /**
+   * Add a calibration sample (from onboarding)
+   * @param {string} expectedPhrase - The phrase user was supposed to say
+   * @param {string} transcribedPhrase - What was actually transcribed
+   */
+  addCalibrationSample(expectedPhrase, transcribedPhrase) {
+    if (!this.calibrationSamples) {
+      this.calibrationSamples = [];
+    }
+
+    this.calibrationSamples.push({
+      expected: expectedPhrase,
+      transcribed: transcribedPhrase,
+      match: expectedPhrase.toLowerCase() === transcribedPhrase.toLowerCase(),
+      timestamp: new Date().toISOString()
+    });
+
+    // If there's a mismatch, add to phrase map for future corrections
+    if (expectedPhrase.toLowerCase() !== transcribedPhrase.toLowerCase()) {
+      this.updatePhraseMapping(transcribedPhrase, expectedPhrase);
+    }
+
+    this.lastUpdated = new Date().toISOString();
+  }
+
+  /**
+   * Add a pattern for speech recognition corrections
+   * @param {object} pattern - Pattern object from PatternExtractor
+   */
+  addPattern(pattern) {
+    if (!this.patterns) {
+      this.patterns = [];
+    }
+
+    this.patterns.push({
+      ...pattern,
+      timestamp: new Date().toISOString()
+    });
+
+    this.lastUpdated = new Date().toISOString();
+  }
+
+  /**
    * Update phrase mapping from corrections
    */
   updatePhraseMapping(userPhrase, standardPhrase) {
