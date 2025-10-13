@@ -168,78 +168,191 @@ socket.on('pipeline-log', (data) => {
     addPipelineLog(data);
 });
 
-// Audio playback queue system (mobile-compatible)
+// Mobile audio unlock state
+let audioUnlocked = false;
+let unlockAttempts = 0;
+
+// Detect mobile device
+const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+console.log('🔍 Device detection: isMobile =', isMobileDevice, ', userAgent =', navigator.userAgent);
+
+// Audio playback queue system (Web Audio API - iOS Safari compatible)
 async function playNextAudio() {
     if (audioQueue.length === 0) {
         isPlayingAudio = false;
-        console.log('Audio queue empty');
+        console.log('[Audio] Queue empty');
         return;
     }
 
     isPlayingAudio = true;
     const audioBlob = audioQueue.shift();
+    console.log(`[Audio] Playing audio (${audioBlob.size} bytes, ${audioQueue.length} remaining in queue)`);
+    console.log(`[Audio] Mobile device: ${isMobileDevice}, Audio unlocked: ${audioUnlocked}`);
 
     try {
-        // Create a NEW audio element for each playback (better for mobile)
-        const audio = new Audio();
-        const audioUrl = URL.createObjectURL(audioBlob);
-
-        // Configure for maximum volume and loudspeaker on mobile
-        audio.volume = 1.0;
-        audio.muted = false;
-
-        // Set audio to use loudspeaker on mobile devices
-        if (audio.setSinkId) {
-            try {
-                await audio.setSinkId('default');
-            } catch (e) {
-                console.log('setSinkId not supported:', e);
-            }
+        // Ensure AudioContext exists and is running
+        if (!audioContext) {
+            console.error('[Audio] No AudioContext available!');
+            throw new Error('AudioContext not initialized');
         }
 
-        audio.src = audioUrl;
-        audio.preload = 'auto';
-
-        console.log('Starting audio playback...');
-
-        // Play the audio
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-            await playPromise;
-            console.log('Audio playing successfully');
+        // Resume AudioContext if suspended (important for iOS)
+        if (audioContext.state === 'suspended') {
+            console.log('[Audio] Resuming suspended AudioContext...');
+            await audioContext.resume();
         }
 
-        // Wait for audio to finish
+        console.log(`[Audio] AudioContext state: ${audioContext.state}`);
+
+        // Convert Blob to ArrayBuffer
+        const arrayBuffer = await audioBlob.arrayBuffer();
+        console.log('[Audio] Blob converted to ArrayBuffer');
+
+        // Decode audio data
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+        console.log(`[Audio] Audio decoded: ${audioBuffer.duration.toFixed(2)}s`);
+
+        // Create buffer source
+        const source = audioContext.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(audioContext.destination);
+
+        // Wait for playback to finish
         await new Promise((resolve, reject) => {
-            audio.onended = () => {
-                console.log('Audio playback ended');
-                URL.revokeObjectURL(audioUrl);
+            source.onended = () => {
+                console.log('[Audio] Playback ended normally');
                 resolve();
             };
 
-            audio.onerror = (e) => {
-                console.error('Audio playback error:', e, audio.error);
-                URL.revokeObjectURL(audioUrl);
-                reject(e);
-            };
+            // Start playback
+            source.start(0);
+            console.log('✓ [Audio] Playing successfully via Web Audio API');
         });
 
     } catch (error) {
-        console.error('Error playing audio:', error);
-        if (error.name === 'NotAllowedError') {
-            showNotification('Tap screen to enable audio playback');
+        console.error('[Audio] Playback failed:', error.name, error.message);
+
+        if (error.name === 'NotAllowedError' || error.name === 'InvalidStateError') {
+            console.warn('⚠️ [Audio] Blocked by browser autoplay policy or AudioContext not ready');
+
+            // Try to unlock audio
+            if (!audioUnlocked) {
+                console.log('[Audio] Attempting to unlock...');
+                unlockAudio();
+                showNotification('📱 TAP SCREEN to enable sound');
+
+                // Put audio back in queue to retry after unlock
+                audioQueue.unshift(audioBlob);
+                console.log('[Audio] Audio returned to queue, waiting for unlock');
+            } else {
+                console.error('[Audio] Already unlocked but still getting error!');
+                console.error('[Audio] AudioContext state:', audioContext ? audioContext.state : 'null');
+            }
+
+            isPlayingAudio = false;
+            return;
+        } else {
+            console.error('[Audio] Playback error:', error);
         }
     }
 
     // Play next audio in queue
     if (audioQueue.length > 0) {
+        console.log(`[Audio] Playing next in queue (${audioQueue.length} remaining)`);
         playNextAudio();
     } else {
         isPlayingAudio = false;
+        console.log('[Audio] Queue finished');
     }
 }
 
-// Join room functionality
+// Unlock audio on user interaction (critical for mobile)
+function unlockAudio() {
+    if (audioUnlocked) {
+        console.log('[Unlock] Already unlocked, skipping');
+        return;
+    }
+
+    unlockAttempts++;
+    console.log(`[Unlock] Attempt #${unlockAttempts} - Starting unlock process...`);
+    console.log(`[Unlock] AudioContext state: ${audioContext ? audioContext.state : 'null'}`);
+
+    // Method 1: Resume AudioContext if it exists
+    if (audioContext) {
+        if (audioContext.state === 'suspended') {
+            console.log('[Unlock] Resuming suspended AudioContext...');
+            audioContext.resume().then(() => {
+                console.log('✓ [Unlock] AudioContext resumed:', audioContext.state);
+                audioUnlocked = true;
+                console.log(`✅ [Unlock] SUCCESS on attempt #${unlockAttempts} (AudioContext resume)!`);
+
+                // Start playing queued audio
+                if (audioQueue.length > 0 && !isPlayingAudio) {
+                    console.log(`[Unlock] Starting queued audio (${audioQueue.length} items)...`);
+                    playNextAudio();
+                }
+            }).catch(e => {
+                console.error('[Unlock] Failed to resume AudioContext:', e);
+            });
+        } else {
+            // AudioContext already running, just mark as unlocked
+            audioUnlocked = true;
+            console.log(`✅ [Unlock] SUCCESS on attempt #${unlockAttempts} (AudioContext already running)!`);
+
+            // Start playing queued audio
+            if (audioQueue.length > 0 && !isPlayingAudio) {
+                console.log(`[Unlock] Starting queued audio (${audioQueue.length} items)...`);
+                playNextAudio();
+            }
+        }
+    } else {
+        // Method 2: Use AudioContext to create and play silent buffer
+        console.log('[Unlock] Creating temporary AudioContext for unlock...');
+        try {
+            const tempContext = new (window.AudioContext || window.webkitAudioContext)();
+
+            // Create a silent buffer (0.1 seconds)
+            const buffer = tempContext.createBuffer(1, tempContext.sampleRate * 0.1, tempContext.sampleRate);
+            const source = tempContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(tempContext.destination);
+            source.start(0);
+
+            console.log('[Unlock] Silent buffer played');
+
+            // Resume context if suspended
+            if (tempContext.state === 'suspended') {
+                tempContext.resume().then(() => {
+                    audioUnlocked = true;
+                    console.log(`✅ [Unlock] SUCCESS on attempt #${unlockAttempts} (temp AudioContext)!`);
+                });
+            } else {
+                audioUnlocked = true;
+                console.log(`✅ [Unlock] SUCCESS on attempt #${unlockAttempts} (temp AudioContext)!`);
+            }
+
+            // Start playing queued audio
+            if (audioQueue.length > 0 && !isPlayingAudio) {
+                console.log(`[Unlock] Starting queued audio (${audioQueue.length} items)...`);
+                playNextAudio();
+            }
+        } catch (e) {
+            console.error(`❌ [Unlock] FAILED on attempt #${unlockAttempts}:`, e.name, e.message);
+            console.log('[Unlock] Will retry on next user interaction');
+        }
+    }
+}
+
+// Store pending join info
+let pendingJoin = null;
+
+// DOM elements for calibration options screen
+const calibrationOptionsScreen = document.getElementById('calibrationOptionsScreen');
+const useExistingProfileBtn = document.getElementById('useExistingProfileBtn');
+const startCalibrationFromJoinBtn = document.getElementById('startCalibrationFromJoinBtn');
+const skipCalibrationFromJoinBtn = document.getElementById('skipCalibrationFromJoinBtn');
+
+// Join room functionality - now shows calibration options first
 joinBtn.addEventListener('click', async () => {
     const username = usernameInput.value.trim();
     const language = languageSelect.value;
@@ -254,6 +367,86 @@ joinBtn.addEventListener('click', async () => {
     if (!roomId) {
         roomId = generateRoomId();
     }
+
+    // Store join information
+    pendingJoin = { username, language, roomId };
+
+    // Show calibration options screen
+    showCalibrationOptions(language);
+});
+
+// Show calibration options based on language
+function showCalibrationOptions(language) {
+    const voiceProfileId = localStorage.getItem('voiceProfileId');
+    const voiceLanguage = localStorage.getItem('voiceLanguage');
+    const hasProfileForLanguage = voiceProfileId && voiceLanguage === language;
+
+    // Update language-specific text
+    const langName = getLanguageName(language);
+    document.getElementById('calibrationLanguageName').textContent = langName;
+    document.getElementById('profileLangDisplay').textContent = langName;
+    document.getElementById('defaultLangDisplay').textContent = langName;
+
+    // Show/hide Option #1 based on profile existence for THIS language
+    const existingProfileOption = document.getElementById('existingProfileOption');
+    if (hasProfileForLanguage) {
+        existingProfileOption.style.display = 'block';
+        document.getElementById('profileIdDisplay').textContent = voiceProfileId.substring(0, 15) + '...';
+        console.log(`Profile found for ${langName}:`, voiceProfileId);
+    } else {
+        existingProfileOption.style.display = 'none';
+        console.log(`No profile found for ${langName}`);
+    }
+
+    // Switch to calibration options screen
+    joinScreen.classList.remove('active');
+    calibrationOptionsScreen.classList.add('active');
+}
+
+// Option 1: Use existing profile
+useExistingProfileBtn.addEventListener('click', async () => {
+    console.log('User chose: Continue with existing profile');
+    proceedToConference();
+});
+
+// Option 2: Start calibration
+startCalibrationFromJoinBtn.addEventListener('click', () => {
+    console.log('User chose: Start calibration');
+    // Redirect to onboarding with language pre-selected
+    const lang = pendingJoin.language;
+    localStorage.setItem('pendingJoin', JSON.stringify(pendingJoin));
+    window.location.href = '/onboarding.html?lang=' + lang;
+});
+
+// Option 3: Skip calibration (use default profile)
+skipCalibrationFromJoinBtn.addEventListener('click', async () => {
+    console.log('User chose: Skip calibration (use default profile)');
+
+    // Create default profile for this language
+    const profileId = generateProfileId();
+    localStorage.setItem('voiceProfileId', profileId);
+    localStorage.setItem('voiceLanguage', pendingJoin.language);
+    localStorage.setItem('calibrationSkipped', 'true');
+
+    console.log('Creating default profile for', pendingJoin.language);
+
+    // Notify server to create a basic profile with defaults
+    socket.emit('create-voice-profile', {
+        profileId: profileId,
+        language: pendingJoin.language,
+        phrasesCount: 0,
+        skipped: true
+    });
+
+    // Proceed to conference
+    proceedToConference();
+});
+
+// Proceed to conference with pending join info
+async function proceedToConference() {
+    if (!pendingJoin) return;
+
+    const { username, language, roomId } = pendingJoin;
 
     currentUsername = username;
     currentLanguage = language;
@@ -271,22 +464,23 @@ joinBtn.addEventListener('click', async () => {
     currentLanguageDisplay.textContent = getLanguageName(language);
 
     // Switch to conference screen
-    joinScreen.classList.remove('active');
+    calibrationOptionsScreen.classList.remove('active');
     conferenceScreen.classList.add('active');
 
     // Initialize audio
     await initializeAudio();
 
-    // Enable audio playback with user interaction (required by browsers)
-    try {
-        // Create and play a silent audio to unlock audio playback
-        const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD/////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAAAAAA4T/wgAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+5BkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
-        silentAudio.play().catch(e => console.log('Silent audio play failed:', e));
-        console.log('Audio context unlocked via user interaction');
-    } catch (e) {
-        console.log('Could not unlock audio:', e);
-    }
-});
+    // Unlock audio immediately with user interaction
+    unlockAudio();
+
+    // Clear pending join
+    pendingJoin = null;
+}
+
+// Generate profile ID
+function generateProfileId() {
+    return 'profile-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9);
+}
 
 // Leave room functionality
 leaveBtn.addEventListener('click', () => {
@@ -533,6 +727,11 @@ function stopRecording() {
         clearInterval(recordingInterval);
         recordingInterval = null;
     }
+
+    // IMPORTANT: Clear audio queue to prevent all queued audio from playing at once
+    console.log(`[Audio] Clearing audio queue (${audioQueue.length} items)`);
+    audioQueue = [];
+    isPlayingAudio = false;
 
     // Update UI
     toggleMicBtn.classList.remove('recording');
@@ -825,4 +1024,36 @@ document.addEventListener('DOMContentLoaded', () => {
     audioPlayer.volume = 1.0;
     audioPlayer.muted = false;
     console.log('Audio player initialized: volume =', audioPlayer.volume, ', muted =', audioPlayer.muted);
+
+    // Add global audio unlock listeners for mobile
+    const unlockEvents = ['touchstart', 'touchend', 'click', 'keydown'];
+    unlockEvents.forEach(event => {
+        document.addEventListener(event, unlockAudio, { once: false, passive: true });
+    });
+    console.log('✓ Audio unlock listeners added for mobile');
+
+    // Check if returning from onboarding with pending join
+    const pendingJoinData = localStorage.getItem('pendingJoin');
+    if (pendingJoinData) {
+        try {
+            pendingJoin = JSON.parse(pendingJoinData);
+            localStorage.removeItem('pendingJoin');
+
+            // Auto-fill form and proceed
+            usernameInput.value = pendingJoin.username;
+            languageSelect.value = pendingJoin.language;
+            roomIdInput.value = pendingJoin.roomId;
+
+            console.log('Returning from onboarding, proceeding to conference');
+            proceedToConference();
+        } catch (e) {
+            console.error('Error processing pending join:', e);
+        }
+    }
+
+    // Log profile status
+    const voiceProfileId = localStorage.getItem('voiceProfileId');
+    if (voiceProfileId) {
+        console.log('Existing user with profile:', voiceProfileId);
+    }
 });
