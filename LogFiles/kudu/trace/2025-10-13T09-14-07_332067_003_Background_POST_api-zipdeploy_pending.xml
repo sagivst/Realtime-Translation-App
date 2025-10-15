@@ -1,0 +1,35 @@
+<step title="BackgroundTrace" date="2025-10-13T09:14:07.541" instance="332067" url="/api/zipdeploy" method="POST" >
+  <step title="Creating temporary deployment - FetchDeploymentManager" date="2025-10-13T09:14:07.697" /><!-- duration: 5ms -->
+  <step title="Creating temporary deployment" date="2025-10-13T09:14:07.706" /><!-- duration: 143ms -->
+  <step title="Performing fetch based deployment" date="2025-10-13T09:14:07.982" >
+    <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/b9a892b9-076e-4761-a91d-24cf3795cb9e.zip (14.15 MB) to /tmp/zipdeploy/extracted" date="2025-10-13T09:14:09.311" >
+      <step title="ChmodRecursive Process exited with total time taken in ms: 181" date="2025-10-13T09:14:10.311" /><!-- duration: 26ms -->
+    </step><!-- duration: 1031ms -->
+    <step title="Deployment timer started" date="2025-10-13T09:14:12.420" >
+      <step title="DeploymentManager.Deploy(id:9f337619-115e-4e5c-982f-a99155574333)" date="2025-10-13T09:14:12.430" >
+        <step title="Collecting changeset information" date="2025-10-13T09:14:12.486" /><!-- duration: 134ms -->
+        <step title="Updating submodules" date="2025-10-13T09:14:12.629" /><!-- duration: 1140ms -->
+        <step title="Determining deployment builder" date="2025-10-13T09:14:14.077" >
+          <step title="Builder is OryxBuilder" date="2025-10-13T09:14:14.118" /><!-- duration: 9ms -->
+        </step><!-- duration: 57ms -->
+        <step title="PreDeployment: context.CleanOutputPath False" date="2025-10-13T09:14:14.223" >
+          <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2025-10-13T09:14:14.390" >
+            <step title="Building" date="2025-10-13T09:14:14.544" >
+              <step title="Executing external process" date="2025-10-13T09:14:15.049" type="process" path="bash" arguments="-c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de0a38e0f26fc8 -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" /><!-- duration: 65631ms -->
+              <step title="Using GenericDeploymentLogParser" date="2025-10-13T09:15:21.126" /><!-- duration: 4ms -->
+              <step title="Triggering recycle (preview mode disabled)." date="2025-10-13T09:15:22.474" /><!-- duration: 23ms -->
+              <step title="Modified file to trigger a restart of the app container." date="2025-10-13T09:15:22.541" /><!-- duration: 6ms -->
+              <step title="Skip function trigger and logicapp sync because function is not enabled." date="2025-10-13T09:15:22.556" /><!-- duration: 31ms -->
+              <step title="Purge deployment items" date="2025-10-13T09:15:24.110" >
+                <step title="Remove 831086ba-, Success, received at 10/12/2025 08:32:13" date="2025-10-13T09:15:24.195" /><!-- duration: 5ms -->
+              </step><!-- duration: 94ms -->
+            </step><!-- duration: 69735ms -->
+          </step><!-- duration: 69902ms -->
+          <step title="Cleaning up temp files" date="2025-10-13T09:15:24.296" /><!-- duration: 1199ms -->
+          <step title="Cleaning up temp files" date="2025-10-13T09:15:25.505" /><!-- duration: 519ms -->
+          <step title="Reloading status file with latest updates" date="2025-10-13T09:15:26.051" >
+            <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2025-10-13T09:15:26.057" /><!-- duration: 93ms -->
+          </step><!-- duration: 103ms -->
+          <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2025-10-13T09:15:26.160" /><!-- duration: 4ms -->
+        </step><!-- duration: 71987ms -->
+      </step><!-- duration: 73799ms -->

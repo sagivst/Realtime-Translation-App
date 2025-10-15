@@ -1,0 +1,46 @@
+<step title="Incoming Request" date="2025-10-11T21:56:57.275" instance="332067" url="/api/publish?type=zip&amp;async=False" method="POST" type="request" pid="821,1,5" Accept="*/*" Host="realtime-translation-1760218638.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (HOMEBREW)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Cookie="ARRAffinity=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5; ARRAffinitySameSite=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5" Content-Length="76927" x-ms-client-request-id="2443db86-a6ed-11f0-a0bb-4ebb56bb87e3" x-ms-artifact-checksum="c9f5c7539e46f0adfcb7551e7608c21e6c6865d6dbb41b789a08cd3131392894" X-ARR-LOG-ID="2443db86-a6ed-11f0-a0bb-4ebb56bb87e3" CLIENT-IP="84.95.134.101:53477" X-SITE-DEPLOYMENT-ID="realtime-translation-1760218638" WAS-DEFAULT-HOSTNAME="realtime-translation-1760218638.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip&amp;async=False" X-Client-IP="84.95.134.101" X-Client-Port="53477" >
+  <step title="OneDeploy" date="2025-10-11T21:56:57.374" >
+    <step title="None repository commit" date="2025-10-11T21:56:57.387" >
+      <step title="Commit id: 6578b131-8cd5-4a16-b04f-20114189f35a" date="2025-10-11T21:56:57.392" Message="N/A" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 3ms -->
+    </step><!-- duration: 11ms -->
+    <step title="Starting PushDeployAsync" date="2025-10-11T21:56:57.402" /><!-- duration: 5ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/f7fc98e6-6d1a-4c40-9dd0-232bb1057a93.zip" date="2025-10-11T21:56:57.416" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/f7fc98e6-6d1a-4c40-9dd0-232bb1057a93.zip" date="2025-10-11T21:56:57.420" /><!-- duration: 5ms -->
+    </step><!-- duration: 128ms -->
+    <step title="Attempting to fetch target branch HEAD" date="2025-10-11T21:56:57.558" /><!-- duration: 3ms -->
+    <step title="Acquiring Deployment Lock" date="2025-10-11T21:56:57.565" /><!-- duration: 3ms -->
+    <step title="Acquired Deployment Lock" date="2025-10-11T21:56:57.614" /><!-- duration: 3ms -->
+    <step title="Performing fetch based deployment" date="2025-10-11T21:56:57.625" >
+      <step title="Creating temporary deployment" date="2025-10-11T21:56:57.629" /><!-- duration: 63ms -->
+      <step title="Releasing Deployment Lock" date="2025-10-11T21:56:58.868" /><!-- duration: 6ms -->
+      <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/f7fc98e6-6d1a-4c40-9dd0-232bb1057a93.zip (0.07 MB) to /tmp/zipdeploy/extracted" date="2025-10-11T21:56:58.904" >
+        <step title="ChmodRecursive Process exited with total time taken in ms: 49" date="2025-10-11T21:56:58.988" /><!-- duration: 4ms -->
+      </step><!-- duration: 91ms -->
+      <step title="None repository commit" date="2025-10-11T21:56:58.998" >
+        <step title="Commit id: 6578b131-8cd5-4a16-b04f-20114189f35a" date="2025-10-11T21:56:59.001" Message="OneDeploy" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 3ms -->
+      </step><!-- duration: 10ms -->
+      <step title="Deployment timer started" date="2025-10-11T21:57:01.014" >
+        <step title="DeploymentManager.Deploy(id:6578b131-8cd5-4a16-b04f-20114189f35a)" date="2025-10-11T21:57:01.021" >
+          <step title="Collecting changeset information" date="2025-10-11T21:57:01.042" /><!-- duration: 109ms -->
+          <step title="Updating submodules" date="2025-10-11T21:57:01.170" /><!-- duration: 1208ms -->
+          <step title="Determining deployment builder" date="2025-10-11T21:57:02.694" >
+            <step title="Builder is CustomBuilder" date="2025-10-11T21:57:02.699" /><!-- duration: 3ms -->
+          </step><!-- duration: 12ms -->
+          <step title="PreDeployment: context.CleanOutputPath False" date="2025-10-11T21:57:02.752" >
+            <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2025-10-11T21:57:02.871" >
+              <step title="Building" date="2025-10-11T21:57:03.008" >
+                <step title="Executing external process" date="2025-10-11T21:57:03.418" type="process" path="starter.sh" arguments="bash deploy.sh" /><!-- duration: 39640ms -->
+                <step title="Modified file to trigger a restart of the app container." date="2025-10-11T21:57:43.386" /><!-- duration: 4ms -->
+                <step title="Skip function trigger and logicapp sync because function is not enabled." date="2025-10-11T21:57:43.395" /><!-- duration: 21ms -->
+              </step><!-- duration: 41174ms -->
+            </step><!-- duration: 41317ms -->
+            <step title="Cleaning up temp files" date="2025-10-11T21:57:44.191" /><!-- duration: 5ms -->
+            <step title="Cleaning up temp files" date="2025-10-11T21:57:44.208" /><!-- duration: 509ms -->
+            <step title="Reloading status file with latest updates" date="2025-10-11T21:57:44.759" >
+              <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2025-10-11T21:57:44.764" /><!-- duration: 90ms -->
+            </step><!-- duration: 98ms -->
+            <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2025-10-11T21:57:44.863" /><!-- duration: 3ms -->
+          </step><!-- duration: 42260ms -->
+        </step><!-- duration: 44006ms -->
+        <step title="Outgoing response" date="2025-10-11T21:57:45.059" type="response" statusCode="200" statusText="OK" /><!-- duration: 3ms -->
+      </step><!-- duration: 44052ms -->

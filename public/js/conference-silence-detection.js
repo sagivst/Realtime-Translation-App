@@ -45,13 +45,25 @@ let silenceDetectionInterval = null;
 let silenceDuration = 0;
 let isSpeaking = false;
 let speechStartTime = 0;  // Track when speech started
-const SILENCE_THRESHOLD = 0.03;  // RMS threshold for silence (increased from 0.01 to reduce false positives)
-const SILENCE_DURATION_MS = 800;  // ms of silence before sending (tunable)
+const SILENCE_THRESHOLD = 0.03;  // RMS threshold for silence
+const SILENCE_DURATION_MS = 800;  // ms of silence before sending
 const MIN_SPEECH_DURATION_MS = 300; // Minimum speech duration to send
+
+// Auto-mute: Pause incoming audio while speaking to prevent acoustic feedback
+let mutedDuringOwnSpeech = false;
+
+// Smart audio queue management
+const MAX_QUEUE_SIZE = 5;  // Limit queue to 5 items max
+const MAX_AUDIO_AGE_MS = 3000;  // Discard audio older than 3 seconds
+let audioQueueTimestamps = [];  // Track when each audio was received
 
 // Latency tracking for rolling average
 let latencyHistory = [];
 const LATENCY_WINDOW_MS = 60000; // 1 minute window
+let ownSpeechStartTime = null; // Track when we started speaking (for outgoing latency)
+let stalenessCheckInterval = null; // Check if latency data is stale
+let lastLatencyTimestamp = null; // Track when last latency was received
+const LATENCY_STALE_MS = 10000; // Mark as stale after 10 seconds
 
 // DOM Elements
 const joinScreen = document.getElementById('joinScreen');
@@ -72,6 +84,10 @@ const currentRoomId = document.getElementById('currentRoomId');
 const currentLanguageDisplay = document.getElementById('currentLanguage');
 const latencyStat = document.getElementById('latencyStat');
 const avgLatencyStat = document.getElementById('avgLatencyStat');
+const timingBreakdown = document.getElementById('timingBreakdown');
+const sttTime = document.getElementById('sttTime');
+const translationTime = document.getElementById('translationTime');
+const ttsTime = document.getElementById('ttsTime');
 const connectionStatus = document.getElementById('connectionStatus');
 const audioPlayer = document.getElementById('audioPlayer');
 const audioVisualizer = document.getElementById('audioVisualizer');
@@ -90,6 +106,38 @@ socket.on('connect', () => {
 socket.on('disconnect', () => {
     console.log('Disconnected from server');
     updateConnectionStatus('Disconnected', false);
+
+    // Reset latency tracking
+    latencyHistory = [];
+    ownSpeechStartTime = null;
+    lastLatencyTimestamp = null;
+
+    // Clear staleness check interval
+    if (stalenessCheckInterval) {
+        clearInterval(stalenessCheckInterval);
+        stalenessCheckInterval = null;
+    }
+
+    if (latencyStat) {
+        latencyStat.textContent = '-';
+        latencyStat.style.color = '';
+        latencyStat.style.opacity = '';
+    }
+    if (avgLatencyStat) {
+        avgLatencyStat.textContent = '-';
+        avgLatencyStat.style.color = '';
+        avgLatencyStat.style.opacity = '';
+    }
+
+    // Hide and reset timing breakdown
+    if (timingBreakdown) {
+        timingBreakdown.style.display = 'none';
+    }
+    if (sttTime) sttTime.textContent = '-';
+    if (translationTime) translationTime.textContent = '-';
+    if (ttsTime) ttsTime.textContent = '-';
+
+    console.log('[Latency] Reset on disconnect');
 });
 
 socket.on('room-joined', (data) => {
@@ -118,6 +166,32 @@ socket.on('participant-left', (data) => {
 socket.on('transcription-result', (data) => {
     console.log('Transcription:', data);
     displayTranscription(data.text);
+
+    // Track own transcription latency (outgoing)
+    if (ownSpeechStartTime) {
+        const ownLatency = Date.now() - ownSpeechStartTime;
+        console.log('[Latency] Own transcription latency:', ownLatency, 'ms');
+
+        // Update last latency timestamp and start staleness check
+        lastLatencyTimestamp = Date.now();
+        startStalenessCheck();
+
+        // Update last latency display
+        if (latencyStat) {
+            latencyStat.textContent = `${ownLatency}ms`;
+            latencyStat.style.opacity = '1';
+            if (ownLatency > 2000) {
+                latencyStat.style.color = '#e74c3c';
+            } else {
+                latencyStat.style.color = '#2ecc71';
+            }
+        }
+
+        // Update rolling average
+        updateLatencyAverage(ownLatency);
+
+        ownSpeechStartTime = null; // Reset for next utterance
+    }
 });
 
 socket.on('translated-audio', async (data) => {
@@ -130,9 +204,14 @@ socket.on('translated-audio', async (data) => {
     if (data.latency) {
         console.log('[Latency] Updating latency stats:', data.latency, 'ms');
 
+        // Update last latency timestamp and start staleness check
+        lastLatencyTimestamp = Date.now();
+        startStalenessCheck();
+
         // Check if elements exist (defensive programming for mobile)
         if (latencyStat) {
             latencyStat.textContent = `${data.latency}ms`;
+            latencyStat.style.opacity = '1';
 
             // Warn if latency exceeds 2000ms
             if (data.latency > 2000) {
@@ -144,20 +223,59 @@ socket.on('translated-audio', async (data) => {
             console.error('[Latency] latencyStat element not found!');
         }
 
+        // Update timing breakdown if available
+        if (data.timing && timingBreakdown) {
+            console.log('[Latency] Timing breakdown:', data.timing);
+
+            // Show breakdown display
+            timingBreakdown.style.display = 'block';
+
+            // Update individual timings
+            if (sttTime && data.timing.stt !== undefined) {
+                sttTime.textContent = `${Math.round(data.timing.stt)}ms`;
+            }
+            if (translationTime && data.timing.translation !== undefined) {
+                translationTime.textContent = `${Math.round(data.timing.translation)}ms`;
+            }
+            if (ttsTime && data.timing.tts !== undefined) {
+                ttsTime.textContent = `${Math.round(data.timing.tts)}ms`;
+            }
+        }
+
         // Update rolling average
         updateLatencyAverage(data.latency);
     }
 
-    // Queue audio for playback if available
+    // Queue audio for playback with smart queue management
     if (data.audioData) {
         try {
             const audioBlob = base64ToBlob(data.audioData, 'audio/mp3');
-            audioQueue.push(audioBlob);
-            console.log('Audio added to queue. Queue length:', audioQueue.length);
+            const now = Date.now();
 
-            // Start playing if not already playing
-            if (!isPlayingAudio) {
+            // Clear stale audio from queue (older than MAX_AUDIO_AGE_MS)
+            while (audioQueueTimestamps.length > 0 && (now - audioQueueTimestamps[0]) > MAX_AUDIO_AGE_MS) {
+                const removed = audioQueue.shift();
+                const removedTimestamp = audioQueueTimestamps.shift();
+                console.log(`[Smart Queue] Removed stale audio (${now - removedTimestamp}ms old)`);
+            }
+
+            // Limit queue size to prevent backlog
+            if (audioQueue.length >= MAX_QUEUE_SIZE) {
+                const removed = audioQueue.shift();
+                const removedTimestamp = audioQueueTimestamps.shift();
+                console.log(`[Smart Queue] Queue full (${MAX_QUEUE_SIZE}), removed oldest item (${now - removedTimestamp}ms old)`);
+            }
+
+            // Add new audio to queue
+            audioQueue.push(audioBlob);
+            audioQueueTimestamps.push(now);
+            console.log(`[Smart Queue] Audio added. Queue length: ${audioQueue.length}`);
+
+            // Start playing if not already playing AND not currently speaking
+            if (!isPlayingAudio && !isSpeaking) {
                 playNextAudio();
+            } else if (isSpeaking) {
+                console.log('[Auto-Mute] Audio queued but not playing - user is speaking');
             }
         } catch (error) {
             console.error('Error setting up audio:', error);
@@ -191,9 +309,18 @@ async function playNextAudio() {
         return;
     }
 
+    // AUTO-MUTE: Don't play incoming audio while user is speaking (prevents acoustic feedback)
+    if (isSpeaking && mutedDuringOwnSpeech) {
+        console.log('[Auto-Mute] Skipping playback - user is speaking (prevents echo)');
+        isPlayingAudio = false;
+        return;
+    }
+
     isPlayingAudio = true;
     const audioBlob = audioQueue.shift();
-    console.log(`[Audio] Playing audio (${audioBlob.size} bytes, ${audioQueue.length} remaining in queue)`);
+    const timestamp = audioQueueTimestamps.shift();  // Remove corresponding timestamp
+    const age = timestamp ? Date.now() - timestamp : 0;
+    console.log(`[Audio] Playing audio (${audioBlob.size} bytes, age: ${age}ms, ${audioQueue.length} remaining in queue)`);
     console.log(`[Audio] Mobile device: ${isMobileDevice}, Audio unlocked: ${audioUnlocked}`);
 
     try {
@@ -219,10 +346,16 @@ async function playNextAudio() {
         const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
         console.log(`[Audio] Audio decoded: ${audioBuffer.duration.toFixed(2)}s`);
 
-        // Create buffer source
+        // Create buffer source with reduced volume to prevent mic pickup
         const source = audioContext.createBufferSource();
         source.buffer = audioBuffer;
-        source.connect(audioContext.destination);
+
+        // Add gain node to reduce volume (prevents acoustic feedback)
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 0.4;  // 40% volume (adjust between 0.3-0.5 for best results)
+
+        source.connect(gainNode);
+        gainNode.connect(audioContext.destination);
 
         // Wait for playback to finish
         await new Promise((resolve, reject) => {
@@ -588,7 +721,6 @@ async function initializeAudio() {
 
         mediaRecorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
-                console.log('Audio data available:', event.data.size, 'bytes');
                 audioChunks.push(event.data);
             }
         };
@@ -599,6 +731,9 @@ async function initializeAudio() {
                 const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                 const audioSize = audioBlob.size;
                 console.log('Sending audio blob:', audioSize, 'bytes');
+
+                // Capture timestamp for latency tracking (outgoing)
+                ownSpeechStartTime = Date.now();
 
                 // Convert to array buffer and send
                 const arrayBuffer = await audioBlob.arrayBuffer();
@@ -632,10 +767,10 @@ function startRecording() {
     audioChunks = [];
     silenceDuration = 0;
     isSpeaking = false;
-    speechStartTime = 0;  // Reset speech start time
+    speechStartTime = 0;
 
     // Start continuous recording with 100ms chunks
-    mediaRecorder.start(100);  // timeslice parameter generates chunks every 100ms
+    mediaRecorder.start(100);
     console.log('[Silence Detection] Recording started - monitoring for speech');
 
     // Start silence detection (check every 50ms)
@@ -668,11 +803,6 @@ function detectSilence() {
     }
     const rms = Math.sqrt(sum / bufferLength);
 
-    // Log RMS value every second for debugging/tuning (20 checks * 50ms = 1 second)
-    if (Math.random() < 0.05) {  // Log ~5% of the time to avoid spam
-        console.log(`[Silence Detection] RMS: ${rms.toFixed(4)} (threshold: ${SILENCE_THRESHOLD})`);
-    }
-
     // Check if volume is below silence threshold
     if (rms < SILENCE_THRESHOLD) {
         silenceDuration += 50;
@@ -687,13 +817,19 @@ function detectSilence() {
                 console.log(`[Silence Detection] Silence detected - sending audio (${speechDuration}ms speech)`);
                 sendBufferedAudio();
             } else {
-                console.log(`[Silence Detection] Speech too short (${speechDuration}ms), ignoring (min: ${MIN_SPEECH_DURATION_MS}ms)`);
-                // Clear audio chunks since we're not sending
+                console.log(`[Silence Detection] Speech too short (${speechDuration}ms), ignoring`);
                 audioChunks = [];
             }
 
             isSpeaking = false;
+            mutedDuringOwnSpeech = false;
             updateStatus('Processing...', 'processing');
+
+            // Resume playback of queued audio after speech ends
+            if (audioQueue.length > 0 && !isPlayingAudio) {
+                console.log('[Auto-Mute] Speech ended - resuming queued audio');
+                playNextAudio();
+            }
         }
     } else {
         // Sound detected - reset silence counter
@@ -702,32 +838,32 @@ function detectSilence() {
         if (!isSpeaking) {
             console.log('[Silence Detection] Speech started');
             isSpeaking = true;
-            speechStartTime = Date.now();  // Track when speech started
+            mutedDuringOwnSpeech = true;
+            speechStartTime = Date.now();
             updateStatus('Listening...', 'recording');
+
+            // AUTO-MUTE: Clear any currently playing audio to prevent acoustic feedback
+            console.log(`[Auto-Mute] Speech started - clearing ${audioQueue.length} queued audio items to prevent echo`);
+            audioQueue = [];
+            audioQueueTimestamps = [];
+            isPlayingAudio = false;
         }
     }
 }
 
 // Send buffered audio
 async function sendBufferedAudio() {
-    // Note: Don't check if audioChunks is empty here!
-    // The stop() call below will trigger ondataavailable which populates audioChunks
-    // Then onstop will handle sending the audio
-
     console.log('[Silence Detection] Triggering send - stopping recorder');
 
     // Stop and restart MediaRecorder to get complete WebM file
     if (mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
 
-        // Wait for onstop event to send audio
-        // (handled by mediaRecorder.onstop callback)
-
         // Restart recording after 50ms
         setTimeout(() => {
             if (isRecording) {
                 audioChunks = [];
-                mediaRecorder.start(100);  // timeslice parameter generates chunks every 100ms
+                mediaRecorder.start(100);
                 console.log('[Silence Detection] Recording restarted - ready for next utterance');
                 updateStatus('Ready to speak...', 'idle');
             }
@@ -758,9 +894,10 @@ function stopRecording() {
         recordingInterval = null;
     }
 
-    // IMPORTANT: Clear audio queue to prevent all queued audio from playing at once
+    // Clear audio queue and timestamps
     console.log(`[Audio] Clearing audio queue (${audioQueue.length} items)`);
     audioQueue = [];
+    audioQueueTimestamps = [];
     isPlayingAudio = false;
 
     // Update UI
@@ -949,6 +1086,38 @@ function updateLatencyAverage(latency) {
         if (avgLatencyStat) {
             avgLatencyStat.textContent = '-';
         }
+    }
+}
+
+// Start staleness check interval (runs every 1 second)
+function startStalenessCheck() {
+    // Only start if not already running
+    if (stalenessCheckInterval) return;
+
+    stalenessCheckInterval = setInterval(checkLatencyStaleness, 1000);
+    console.log('[Latency] Staleness check started');
+}
+
+// Check if latency data is stale (>10 seconds old)
+function checkLatencyStaleness() {
+    if (!lastLatencyTimestamp) return;
+
+    const age = Date.now() - lastLatencyTimestamp;
+    const isStale = age > LATENCY_STALE_MS;
+
+    if (isStale) {
+        // Gray out latency displays to indicate stale data
+        if (latencyStat && latencyStat.textContent !== '-') {
+            latencyStat.style.opacity = '0.5';
+            console.log(`[Latency] Data is stale (${Math.round(age / 1000)}s old)`);
+        }
+        if (avgLatencyStat && avgLatencyStat.textContent !== '-') {
+            avgLatencyStat.style.opacity = '0.5';
+        }
+    } else {
+        // Ensure full opacity when data is fresh
+        if (latencyStat) latencyStat.style.opacity = '1';
+        if (avgLatencyStat) avgLatencyStat.style.opacity = '1';
     }
 }
 

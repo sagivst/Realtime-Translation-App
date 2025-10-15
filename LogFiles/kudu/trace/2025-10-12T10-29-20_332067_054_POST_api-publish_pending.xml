@@ -1,0 +1,730 @@
+<step title="Incoming Request" date="2025-10-12T10:29:20.807" instance="332067" url="/api/publish?type=zip&amp;async=False" method="POST" type="request" pid="821,1,42" Accept="*/*" Host="realtime-translation-1760218638.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (HOMEBREW)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Cookie="ARRAffinity=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5; ARRAffinitySameSite=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5" Content-Length="76438" x-ms-client-request-id="4b4a992c-a756-11f0-a7cc-4ebb56bb87e3" x-ms-artifact-checksum="915d2aaa1eb35c993115714931835acac1074f14b3325aafb344b4f7b2e7c75b" X-ARR-LOG-ID="4b4a992c-a756-11f0-a7cc-4ebb56bb87e3" CLIENT-IP="84.95.134.101:59247" X-SITE-DEPLOYMENT-ID="realtime-translation-1760218638" WAS-DEFAULT-HOSTNAME="realtime-translation-1760218638.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip&amp;async=False" X-Client-IP="84.95.134.101" X-Client-Port="59247" >
+  <step title="OneDeploy" date="2025-10-12T10:29:20.851" >
+    <step title="Starting PushDeployAsync" date="2025-10-12T10:29:20.888" /><!-- duration: 20ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/2640219e-0b59-498e-873f-457b9b0579d2.zip" date="2025-10-12T10:29:20.930" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/2640219e-0b59-498e-873f-457b9b0579d2.zip" date="2025-10-12T10:29:21.009" /><!-- duration: 31ms -->
+    </step><!-- duration: 209ms -->
+    <step title="Attempting to fetch target branch HEAD" date="2025-10-12T10:29:21.219" /><!-- duration: 21ms -->
+    <step title="Acquiring Deployment Lock" date="2025-10-12T10:29:21.251" /><!-- duration: 29ms -->
+    <step title="Acquired Deployment Lock" date="2025-10-12T10:29:21.370" /><!-- duration: 19ms -->
+    <step title="Performing fetch based deployment" date="2025-10-12T10:29:21.420" >
+      <step title="Creating temporary deployment" date="2025-10-12T10:29:21.582" /><!-- duration: 314ms -->
+      <step title="Releasing Deployment Lock" date="2025-10-12T10:29:23.311" /><!-- duration: 21ms -->
+      <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/2640219e-0b59-498e-873f-457b9b0579d2.zip (0.07 MB) to /tmp/zipdeploy/extracted" date="2025-10-12T10:29:23.481" >
+        <step title="ChmodRecursive Process exited with total time taken in ms: 170" date="2025-10-12T10:29:26.493" /><!-- duration: 20ms -->
+      </step><!-- duration: 3045ms -->
+      <step title="None repository commit" date="2025-10-12T10:29:26.545" >
+        <step title="Commit id: 628b1c65-bca0-4316-bdea-fdeee0a38c2d" date="2025-10-12T10:29:26.556" Message="OneDeploy" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 9ms -->
+      </step><!-- duration: 30ms -->
+      <step title="Deployment timer started" date="2025-10-12T10:29:28.591" >
+        <step title="DeploymentManager.Deploy(id:628b1c65-bca0-4316-bdea-fdeee0a38c2d)" date="2025-10-12T10:29:28.611" >
+          <step title="Collecting changeset information" date="2025-10-12T10:29:28.703" /><!-- duration: 228ms -->
+          <step title="Updating submodules" date="2025-10-12T10:29:28.973" /><!-- duration: 1390ms -->
+          <step title="Determining deployment builder" date="2025-10-12T10:29:31.444" >
+            <step title="Builder is OryxBuilder" date="2025-10-12T10:29:31.611" /><!-- duration: 40ms -->
+          </step><!-- duration: 328ms -->
+          <step title="PreDeployment: context.CleanOutputPath False" date="2025-10-12T10:29:31.944" >
+            <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2025-10-12T10:29:32.380" >
+              <step title="Building" date="2025-10-12T10:29:32.929" >
+                <step title="Executing external process" date="2025-10-12T10:29:34.171" type="process" path="bash" arguments="-c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" >
+                  <step title="Process dump" date="2025-10-12T10:30:10.701" exitCode="1" type="processOutput" /><!-- duration: 22ms -->
+                </step><!-- duration: 36600ms -->
+                <step title="Error occurred" date="2025-10-12T10:30:10.917" type="error" text="Error: Oops... An unexpected error has occurred.
+Error: System.AggregateException: Http request to retrieve the SDKs available to download from &apos;https://oryxsdks-cdn.azureedge.net&apos; failed. Please ensure that your network configuration allows traffic to required Oryx dependencies, as documented in &apos;https://github.com/microsoft/Oryx/blob/main/doc/hosts/appservice.md#network-dependencies&apos;
+System.AggregateException: One or more errors occurred. (A task was canceled.)
+ ---&gt; System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at System.Threading.Tasks.Task.GetExceptions(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 59
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.&lt;&gt;c__DisplayClass25_0.&lt;Export&gt;b__1(BuildCommandProperty prop) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 169
+   at System.CommandLine.Handler.&lt;&gt;c__DisplayClass13_0`1.&lt;SetHandler&gt;b__0(InvocationContext context)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;&lt;BuildInvocationChain&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;BuildInvocationChain&gt;b__0(InvocationContext invocationContext, Func`2 _)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;&lt;UseParseErrorReporting&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;UseParseErrorReporting&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;&lt;UseHelp&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;UseHelp&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;&lt;UseVersionOption&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;UseVersionOption&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;&lt;UseTypoCorrections&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;UseTypoCorrections&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;UseSuggestDirective&gt;b__18_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseSuggestDirective&gt;b__18_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;&lt;UseParseDirective&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;UseParseDirective&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;RegisterWithDotnetSuggest&gt;b__5_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;RegisterWithDotnetSuggest&gt;b__5_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseEnvironmentVariableDirective&gt;b__6_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;&lt;UseExceptionHandler&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;UseExceptionHandler&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;CancelOnProcessTermination&gt;b__1_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;CancelOnProcessTermination&gt;b__1_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(IConsole console)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Program.cs:line 51
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.&lt;Main&gt;(String[] args)
+--- End of stack trace from previous location ---
+
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 27
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 67
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+/bin/bash -c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" stackTrace="   at Kudu.Core.Infrastructure.Executable.ExecuteInternal(ITracer tracer, Func`2 onWriteOutput, Func`2 onWriteError, CancellationToken token, Encoding encoding, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 239
+   at Kudu.Core.Infrastructure.Executable.ExecuteWithProgressWriter(ILogger logger, ITracer tracer, CancellationToken token, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 118
+   at Kudu.Core.Deployment.Generator.ExternalCommandBuilder.RunCommand(DeploymentContext context, String command, Boolean ignoreManifest, CancellationToken token, String message) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/ExternalCommandBuilder.cs:line 122" /><!-- duration: 22ms -->
+                <step title="Error occurred" date="2025-10-12T10:30:11.229" type="error" text="Error: Oops... An unexpected error has occurred.
+Error: System.AggregateException: Http request to retrieve the SDKs available to download from &apos;https://oryxsdks-cdn.azureedge.net&apos; failed. Please ensure that your network configuration allows traffic to required Oryx dependencies, as documented in &apos;https://github.com/microsoft/Oryx/blob/main/doc/hosts/appservice.md#network-dependencies&apos;
+System.AggregateException: One or more errors occurred. (A task was canceled.)
+ ---&gt; System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at System.Threading.Tasks.Task.GetExceptions(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 59
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.&lt;&gt;c__DisplayClass25_0.&lt;Export&gt;b__1(BuildCommandProperty prop) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 169
+   at System.CommandLine.Handler.&lt;&gt;c__DisplayClass13_0`1.&lt;SetHandler&gt;b__0(InvocationContext context)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;&lt;BuildInvocationChain&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;BuildInvocationChain&gt;b__0(InvocationContext invocationContext, Func`2 _)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;&lt;UseParseErrorReporting&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;UseParseErrorReporting&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;&lt;UseHelp&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;UseHelp&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;&lt;UseVersionOption&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;UseVersionOption&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;&lt;UseTypoCorrections&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;UseTypoCorrections&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;UseSuggestDirective&gt;b__18_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseSuggestDirective&gt;b__18_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;&lt;UseParseDirective&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;UseParseDirective&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;RegisterWithDotnetSuggest&gt;b__5_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;RegisterWithDotnetSuggest&gt;b__5_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseEnvironmentVariableDirective&gt;b__6_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;&lt;UseExceptionHandler&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;UseExceptionHandler&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;CancelOnProcessTermination&gt;b__1_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;CancelOnProcessTermination&gt;b__1_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(IConsole console)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Program.cs:line 51
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.&lt;Main&gt;(String[] args)
+--- End of stack trace from previous location ---
+
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 27
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 67
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+/bin/bash -c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" stackTrace="   at Kudu.Core.Infrastructure.Executable.ExecuteInternal(ITracer tracer, Func`2 onWriteOutput, Func`2 onWriteError, CancellationToken token, Encoding encoding, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 239
+   at Kudu.Core.Infrastructure.Executable.ExecuteWithProgressWriter(ILogger logger, ITracer tracer, CancellationToken token, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 118
+   at Kudu.Core.Deployment.Generator.ExternalCommandBuilder.RunCommand(DeploymentContext context, String command, Boolean ignoreManifest, CancellationToken token, String message) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/ExternalCommandBuilder.cs:line 122
+   at Kudu.Core.Deployment.Generator.OryxBuilder.RunBuildCommand(IOryxArguments args, DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 295
+   at Kudu.Core.Deployment.Generator.OryxBuilder.Build(DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 136
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 771" /><!-- duration: 30ms -->
+                <step title="Using GenericDeploymentLogParser" date="2025-10-12T10:30:11.870" /><!-- duration: 8ms -->
+              </step><!-- duration: 40964ms -->
+            </step><!-- duration: 41544ms -->
+            <step title="Error occurred" date="2025-10-12T10:30:13.954" type="error" text="Error: Oops... An unexpected error has occurred.
+Error: System.AggregateException: Http request to retrieve the SDKs available to download from &apos;https://oryxsdks-cdn.azureedge.net&apos; failed. Please ensure that your network configuration allows traffic to required Oryx dependencies, as documented in &apos;https://github.com/microsoft/Oryx/blob/main/doc/hosts/appservice.md#network-dependencies&apos;
+System.AggregateException: One or more errors occurred. (A task was canceled.)
+ ---&gt; System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at System.Threading.Tasks.Task.GetExceptions(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 59
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.&lt;&gt;c__DisplayClass25_0.&lt;Export&gt;b__1(BuildCommandProperty prop) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 169
+   at System.CommandLine.Handler.&lt;&gt;c__DisplayClass13_0`1.&lt;SetHandler&gt;b__0(InvocationContext context)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;&lt;BuildInvocationChain&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;BuildInvocationChain&gt;b__0(InvocationContext invocationContext, Func`2 _)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;&lt;UseParseErrorReporting&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;UseParseErrorReporting&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;&lt;UseHelp&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;UseHelp&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;&lt;UseVersionOption&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;UseVersionOption&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;&lt;UseTypoCorrections&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;UseTypoCorrections&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;UseSuggestDirective&gt;b__18_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseSuggestDirective&gt;b__18_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;&lt;UseParseDirective&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;UseParseDirective&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;RegisterWithDotnetSuggest&gt;b__5_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;RegisterWithDotnetSuggest&gt;b__5_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseEnvironmentVariableDirective&gt;b__6_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;&lt;UseExceptionHandler&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;UseExceptionHandler&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;CancelOnProcessTermination&gt;b__1_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;CancelOnProcessTermination&gt;b__1_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(IConsole console)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Program.cs:line 51
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.&lt;Main&gt;(String[] args)
+--- End of stack trace from previous location ---
+
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 27
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 67
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+/bin/bash -c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" stackTrace="   at Kudu.Core.Infrastructure.Executable.ExecuteInternal(ITracer tracer, Func`2 onWriteOutput, Func`2 onWriteError, CancellationToken token, Encoding encoding, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 239
+   at Kudu.Core.Infrastructure.Executable.ExecuteWithProgressWriter(ILogger logger, ITracer tracer, CancellationToken token, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 118
+   at Kudu.Core.Deployment.Generator.ExternalCommandBuilder.RunCommand(DeploymentContext context, String command, Boolean ignoreManifest, CancellationToken token, String message) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/ExternalCommandBuilder.cs:line 122
+   at Kudu.Core.Deployment.Generator.OryxBuilder.RunBuildCommand(IOryxArguments args, DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 295
+   at Kudu.Core.Deployment.Generator.OryxBuilder.Build(DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 136
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 771
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 840" /><!-- duration: 19ms -->
+            <step title="Cleaning up temp files" date="2025-10-12T10:30:14.156" /><!-- duration: 20ms -->
+            <step title="Cleaning up temp files" date="2025-10-12T10:30:14.195" /><!-- duration: 541ms -->
+            <step title="Error occurred" date="2025-10-12T10:30:14.815" type="error" text="Error: Oops... An unexpected error has occurred.
+Error: System.AggregateException: Http request to retrieve the SDKs available to download from &apos;https://oryxsdks-cdn.azureedge.net&apos; failed. Please ensure that your network configuration allows traffic to required Oryx dependencies, as documented in &apos;https://github.com/microsoft/Oryx/blob/main/doc/hosts/appservice.md#network-dependencies&apos;
+System.AggregateException: One or more errors occurred. (A task was canceled.)
+ ---&gt; System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at System.Threading.Tasks.Task.GetExceptions(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 59
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.&lt;&gt;c__DisplayClass25_0.&lt;Export&gt;b__1(BuildCommandProperty prop) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 169
+   at System.CommandLine.Handler.&lt;&gt;c__DisplayClass13_0`1.&lt;SetHandler&gt;b__0(InvocationContext context)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;&lt;BuildInvocationChain&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;BuildInvocationChain&gt;b__0(InvocationContext invocationContext, Func`2 _)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;&lt;UseParseErrorReporting&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;UseParseErrorReporting&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;&lt;UseHelp&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;UseHelp&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;&lt;UseVersionOption&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;UseVersionOption&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;&lt;UseTypoCorrections&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;UseTypoCorrections&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;UseSuggestDirective&gt;b__18_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseSuggestDirective&gt;b__18_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;&lt;UseParseDirective&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;UseParseDirective&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;RegisterWithDotnetSuggest&gt;b__5_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;RegisterWithDotnetSuggest&gt;b__5_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseEnvironmentVariableDirective&gt;b__6_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;&lt;UseExceptionHandler&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;UseExceptionHandler&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;CancelOnProcessTermination&gt;b__1_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;CancelOnProcessTermination&gt;b__1_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(IConsole console)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Program.cs:line 51
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.&lt;Main&gt;(String[] args)
+--- End of stack trace from previous location ---
+
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 27
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 67
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+/bin/bash -c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" stackTrace="   at Kudu.Core.Infrastructure.Executable.ExecuteInternal(ITracer tracer, Func`2 onWriteOutput, Func`2 onWriteError, CancellationToken token, Encoding encoding, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 239
+   at Kudu.Core.Infrastructure.Executable.ExecuteWithProgressWriter(ILogger logger, ITracer tracer, CancellationToken token, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 118
+   at Kudu.Core.Deployment.Generator.ExternalCommandBuilder.RunCommand(DeploymentContext context, String command, Boolean ignoreManifest, CancellationToken token, String message) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/ExternalCommandBuilder.cs:line 122
+   at Kudu.Core.Deployment.Generator.OryxBuilder.RunBuildCommand(IOryxArguments args, DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 295
+   at Kudu.Core.Deployment.Generator.OryxBuilder.Build(DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 136
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 771
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 840
+   at Kudu.Core.Deployment.DeploymentManager.DeployAsync(IRepository repository, ChangeSet changeSet, String deployer, Boolean clean, DeploymentInfoBase deploymentInfo, Boolean needFileUpdate, Boolean fullBuildByDefault) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 266" /><!-- duration: 17ms -->
+          </step><!-- duration: 42911ms -->
+          <step title="Reloading status file with latest updates" date="2025-10-12T10:30:14.932" >
+            <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2025-10-12T10:30:14.944" /><!-- duration: 61ms -->
+          </step><!-- duration: 101ms -->
+          <step title="Error occurred" date="2025-10-12T10:30:15.044" type="error" text="Error: Oops... An unexpected error has occurred.
+Error: System.AggregateException: Http request to retrieve the SDKs available to download from &apos;https://oryxsdks-cdn.azureedge.net&apos; failed. Please ensure that your network configuration allows traffic to required Oryx dependencies, as documented in &apos;https://github.com/microsoft/Oryx/blob/main/doc/hosts/appservice.md#network-dependencies&apos;
+System.AggregateException: One or more errors occurred. (A task was canceled.)
+ ---&gt; System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at System.Threading.Tasks.Task.GetExceptions(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 59
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.&lt;&gt;c__DisplayClass25_0.&lt;Export&gt;b__1(BuildCommandProperty prop) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 169
+   at System.CommandLine.Handler.&lt;&gt;c__DisplayClass13_0`1.&lt;SetHandler&gt;b__0(InvocationContext context)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;&lt;BuildInvocationChain&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;BuildInvocationChain&gt;b__0(InvocationContext invocationContext, Func`2 _)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;&lt;UseParseErrorReporting&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;UseParseErrorReporting&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;&lt;UseHelp&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;UseHelp&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;&lt;UseVersionOption&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;UseVersionOption&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;&lt;UseTypoCorrections&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;UseTypoCorrections&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;UseSuggestDirective&gt;b__18_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseSuggestDirective&gt;b__18_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;&lt;UseParseDirective&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;UseParseDirective&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;RegisterWithDotnetSuggest&gt;b__5_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;RegisterWithDotnetSuggest&gt;b__5_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseEnvironmentVariableDirective&gt;b__6_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;&lt;UseExceptionHandler&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;UseExceptionHandler&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;CancelOnProcessTermination&gt;b__1_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;CancelOnProcessTermination&gt;b__1_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(IConsole console)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Program.cs:line 51
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.&lt;Main&gt;(String[] args)
+--- End of stack trace from previous location ---
+
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 27
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 67
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+/bin/bash -c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" stackTrace="   at Kudu.Core.Infrastructure.Executable.ExecuteInternal(ITracer tracer, Func`2 onWriteOutput, Func`2 onWriteError, CancellationToken token, Encoding encoding, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 239
+   at Kudu.Core.Infrastructure.Executable.ExecuteWithProgressWriter(ILogger logger, ITracer tracer, CancellationToken token, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 118
+   at Kudu.Core.Deployment.Generator.ExternalCommandBuilder.RunCommand(DeploymentContext context, String command, Boolean ignoreManifest, CancellationToken token, String message) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/ExternalCommandBuilder.cs:line 122
+   at Kudu.Core.Deployment.Generator.OryxBuilder.RunBuildCommand(IOryxArguments args, DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 295
+   at Kudu.Core.Deployment.Generator.OryxBuilder.Build(DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 136
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 771
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 840
+   at Kudu.Core.Deployment.DeploymentManager.DeployAsync(IRepository repository, ChangeSet changeSet, String deployer, Boolean clean, DeploymentInfoBase deploymentInfo, Boolean needFileUpdate, Boolean fullBuildByDefault) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 266" /><!-- duration: 10ms -->
+          <step title="Marking deployment as failed and cleaning up the temp deployment" date="2025-10-12T10:30:15.107" /><!-- duration: 3ms -->
+        </step><!-- duration: 46640ms -->
+      </step><!-- duration: 46669ms -->
+      <step title="Error occurred" date="2025-10-12T10:30:15.279" type="error" text="Deployment failed" stackTrace="   at Kudu.Core.Deployment.DeploymentManager.DeployAsync(IRepository repository, ChangeSet changeSet, String deployer, Boolean clean, DeploymentInfoBase deploymentInfo, Boolean needFileUpdate, Boolean fullBuildByDefault) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 307
+   at Kudu.Core.Deployment.FetchDeploymentManager.PerformDeployment(DeploymentInfoBase deploymentInfo, IDisposable tempDeployment, ChangeSet tempChangeSet, DeployStatusApiResult updateStatusObj) in /tmp/KuduLite/Kudu.Core/Deployment/FetchDeploymentManager.cs:line 230
+   at Kudu.Core.Deployment.FetchDeploymentManager.&lt;&gt;c__DisplayClass17_0.&lt;&lt;FetchDeploy&gt;b__0&gt;d.MoveNext() in /tmp/KuduLite/Kudu.Core/Deployment/FetchDeploymentManager.cs:line 131
+--- End of stack trace from previous location ---
+   at Kudu.Core.Deployment.FetchDeploymentManager.FetchDeploy(DeploymentInfoBase deployInfo, Boolean asyncRequested, Uri requestUri, String targetBranch) in /tmp/KuduLite/Kudu.Core/Deployment/FetchDeploymentManager.cs:line 124
+   at Kudu.Services.Deployment.PushDeploymentController.PushDeployAsync(ArtifactDeploymentInfo deploymentInfo, Boolean isAsync, HttpContext context, JObject requestJson) in /tmp/KuduLite/Kudu.Services/Deployment/PushDeploymentController.cs:line 791
+   at Kudu.Services.Deployment.PushDeploymentController.OneDeploy(String type, Boolean async, String path, Nullable`1 restart, Nullable`1 clean, Boolean ignoreStack, Boolean trackDeploymentProgress, Boolean trackStatus, Boolean reset) in /tmp/KuduLite/Kudu.Services/Deployment/PushDeploymentController.cs:line 624
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.&lt;InvokeActionMethodAsync&gt;g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.&lt;InvokeNextActionFilterAsync&gt;g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State&amp; next, Scope&amp; scope, Object&amp; state, Boolean&amp; isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.&lt;InvokeInnerFilterAsync&gt;g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeNextResourceFilter&gt;g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State&amp; next, Scope&amp; scope, Object&amp; state, Boolean&amp; isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeFilterPipelineAsync&gt;g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeAsync&gt;g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeAsync&gt;g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Builder.RouterMiddleware.Invoke(HttpContext httpContext)
+   at Kudu.Services.Web.Tracing.TraceMiddleware.Invoke(HttpContext context) in /tmp/KuduLite/Kudu.Services.Web/Tracing/TraceMiddleware.cs:line 101" innerText="Error: Oops... An unexpected error has occurred.
+Error: System.AggregateException: Http request to retrieve the SDKs available to download from &apos;https://oryxsdks-cdn.azureedge.net&apos; failed. Please ensure that your network configuration allows traffic to required Oryx dependencies, as documented in &apos;https://github.com/microsoft/Oryx/blob/main/doc/hosts/appservice.md#network-dependencies&apos;
+System.AggregateException: One or more errors occurred. (A task was canceled.)
+ ---&gt; System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at System.Threading.Tasks.Task.GetExceptions(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 59
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.&lt;&gt;c__DisplayClass25_0.&lt;Export&gt;b__1(BuildCommandProperty prop) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 169
+   at System.CommandLine.Handler.&lt;&gt;c__DisplayClass13_0`1.&lt;SetHandler&gt;b__0(InvocationContext context)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.AnonymousCommandHandler.InvokeAsync(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;&lt;BuildInvocationChain&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_0.&lt;BuildInvocationChain&gt;b__0(InvocationContext invocationContext, Func`2 _)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;&lt;UseParseErrorReporting&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass17_0.&lt;UseParseErrorReporting&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;&lt;UseHelp&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass12_0.&lt;UseHelp&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;&lt;UseVersionOption&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass22_0.&lt;UseVersionOption&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;&lt;UseTypoCorrections&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass19_0.&lt;UseTypoCorrections&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;UseSuggestDirective&gt;b__18_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseSuggestDirective&gt;b__18_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;&lt;UseParseDirective&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass16_0.&lt;UseParseDirective&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;RegisterWithDotnetSuggest&gt;b__5_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;RegisterWithDotnetSuggest&gt;b__5_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;UseEnvironmentVariableDirective&gt;b__6_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;&lt;UseExceptionHandler&gt;b__0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c__DisplayClass8_0.&lt;UseExceptionHandler&gt;b__0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_2.&lt;BuildInvocationChain&gt;b__3(InvocationContext c)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;&lt;CancelOnProcessTermination&gt;b__1_0&gt;d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Builder.CommandLineBuilderExtensions.&lt;&gt;c.&lt;CancelOnProcessTermination&gt;b__1_0(InvocationContext context, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;&gt;c__DisplayClass4_1.&lt;BuildInvocationChain&gt;b__2(InvocationContext ctx, Func`2 next)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.Invocation.InvocationPipeline.&lt;InvokeAsync&gt;g__FullInvocationChainAsync|2_0(InvocationContext context)
+   at System.CommandLine.Invocation.InvocationPipeline.InvokeAsync(IConsole console)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at System.CommandLine.CommandExtensions.InvokeAsync(Command command, String[] args, IConsole console)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Program.cs:line 51
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&amp; stateMachine)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.Main(String[] args)
+   at Microsoft.Oryx.BuildScriptGeneratorCli.Program.&lt;Main&gt;(String[] args)
+--- End of stack trace from previous location ---
+
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.ThrowIfExceptional(Boolean includeTaskCanceledExceptions)
+   at System.Threading.Tasks.Task`1.GetResultCore(Boolean waitCompletionNotification)
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 21
+   at Microsoft.Oryx.BuildScriptGenerator.ListBlobsHelper.GetAllBlobs(String sdkStorageBaseUrl, String platform, HttpClient httpClient) in /__w/1/s/Oryx/src/BuildScriptGenerator/Helpers/ListBlobsHelper.cs:line 27
+   at Microsoft.Oryx.BuildScriptGenerator.SdkStorageVersionProviderBase.GetAvailableVersionsFromStorage(String platformName) in /__w/1/s/Oryx/src/BuildScriptGenerator/SdkStorageVersionProviderBase.cs:line 67
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeSdkStorageVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeSdkStorageVersionProvider.cs:line 29
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodeVersionProvider.GetVersionInfo() in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/VersionProviders/NodeVersionProvider.cs:line 53
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.GetMaxSatisfyingVersionAndVerify(String version) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 722
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.ResolveVersions(RepositoryContext context, PlatformDetectorResult detectorResult) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 570
+   at Microsoft.Oryx.BuildScriptGenerator.Node.NodePlatform.Detect(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/Node/NodePlatform.cs:line 150
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultPlatformsInformationProvider.GetPlatformsInfo(RepositoryContext context) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultPlatformsInformationProvider.cs:line 65
+   at Microsoft.Oryx.BuildScriptGenerator.DefaultBuildScriptGenerator.GenerateBashScript(BuildScriptGeneratorContext context, String&amp; script, List`1 checkerMessageSink) in /__w/1/s/Oryx/src/BuildScriptGenerator/DefaultBuildScriptGenerator.cs:line 75
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildScriptGenerator.TryGenerateScript(String&amp; generatedScript, Exception&amp; exception) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/BuildScriptGenerator.cs:line 63
+   at Microsoft.Oryx.BuildScriptGeneratorCli.BuildCommand.Execute(IServiceProvider serviceProvider, IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/BuildCommand.cs:line 278
+   at Microsoft.Oryx.BuildScriptGeneratorCli.CommandBase.OnExecute(IConsole console) in /__w/1/s/Oryx/src/BuildScriptGeneratorCli/Commands/CommandBase.cs:line 87
+/bin/bash -c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097a3b43b47e -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" innerStackTrace="   at Kudu.Core.Infrastructure.Executable.ExecuteInternal(ITracer tracer, Func`2 onWriteOutput, Func`2 onWriteError, CancellationToken token, Encoding encoding, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 239
+   at Kudu.Core.Infrastructure.Executable.ExecuteWithProgressWriter(ILogger logger, ITracer tracer, CancellationToken token, String arguments, Object[] args) in /tmp/KuduLite/Kudu.Core/Infrastructure/Executable.cs:line 118
+   at Kudu.Core.Deployment.Generator.ExternalCommandBuilder.RunCommand(DeploymentContext context, String command, Boolean ignoreManifest, CancellationToken token, String message) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/ExternalCommandBuilder.cs:line 122
+   at Kudu.Core.Deployment.Generator.OryxBuilder.RunBuildCommand(IOryxArguments args, DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 295
+   at Kudu.Core.Deployment.Generator.OryxBuilder.Build(DeploymentContext context, CancellationToken token) in /tmp/KuduLite/Kudu.Core/Deployment/Generator/OryxBuilder.cs:line 136
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 771
+   at Kudu.Core.Deployment.DeploymentManager.Build(ChangeSet changeSet, ITracer tracer, IDisposable deployStep, IRepository repository, DeploymentInfoBase deploymentInfo, DeploymentAnalytics deploymentAnalytics, Boolean fullBuildByDefault, CancellationToken cancellationToken) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 840
+   at Kudu.Core.Deployment.DeploymentManager.DeployAsync(IRepository repository, ChangeSet changeSet, String deployer, Boolean clean, DeploymentInfoBase deploymentInfo, Boolean needFileUpdate, Boolean fullBuildByDefault) in /tmp/KuduLite/Kudu.Core/Deployment/DeploymentManager.cs:line 266" /><!-- duration: 8ms -->
+      <step title="Incoming Request" date="2025-10-12T10:30:15.430" url="/Error?type=zip&amp;async=False" method="POST" type="request" pid="821,1,40" Accept="*/*" Host="realtime-translation-1760218638.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (HOMEBREW)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Cookie="ARRAffinity=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5; ARRAffinitySameSite=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5" Content-Length="76438" x-ms-client-request-id="4b4a992c-a756-11f0-a7cc-4ebb56bb87e3" x-ms-artifact-checksum="915d2aaa1eb35c993115714931835acac1074f14b3325aafb344b4f7b2e7c75b" X-ARR-LOG-ID="4b4a992c-a756-11f0-a7cc-4ebb56bb87e3" CLIENT-IP="84.95.134.101:59247" X-SITE-DEPLOYMENT-ID="realtime-translation-1760218638" WAS-DEFAULT-HOSTNAME="realtime-translation-1760218638.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip&amp;async=False" X-Client-IP="84.95.134.101" X-Client-Port="59247" >
+        <step title="Outgoing response" date="2025-10-12T10:30:15.668" type="response" statusCode="400" statusText="BadRequest" /><!-- duration: 3ms -->
+      </step><!-- duration: 249ms -->

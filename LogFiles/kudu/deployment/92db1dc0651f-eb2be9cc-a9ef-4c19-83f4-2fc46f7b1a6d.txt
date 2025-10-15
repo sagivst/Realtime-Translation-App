@@ -1,0 +1,83 @@
+2025-10-12T10:49:13  Fetching changes.
+2025-10-12T10:49:13    Starting  LocalZipHandler
+2025-10-12T10:49:13    Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/ad735fc4-c793-4423-a36e-265bb224a5c6.zip (0.05 MB) to /tmp/zipdeploy/extracted
+2025-10-12T10:49:16  Updating submodules.
+2025-10-12T10:49:17  Preparing deployment for commit id '5e74d8c3-9'.
+2025-10-12T10:49:18  PreDeployment: context.CleanOutputPath False
+2025-10-12T10:49:18  PreDeployment: context.OutputPath /home/site/wwwroot
+2025-10-12T10:49:18  Repository path is /tmp/zipdeploy/extracted
+2025-10-12T10:49:18  Running oryx build...
+2025-10-12T10:49:18    Command: oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de097cfe426088 -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log
+2025-10-12T10:49:20    Operation performed by Microsoft Oryx, https://github.com/Microsoft/Oryx
+2025-10-12T10:49:20    You can report issues at https://github.com/Microsoft/Oryx/issues
+2025-10-12T10:49:20    
+2025-10-12T10:49:21    Oryx Version: 0.2.20250611.1+0649de32f1279969c9023dd41b389cce4bb94493, Commit: 0649de32f1279969c9023dd41b389cce4bb94493, ReleaseTagName: 20250611.1
+2025-10-12T10:49:21    
+2025-10-12T10:49:21    Build Operation ID: 0ec192f42aa35ae6
+2025-10-12T10:49:21    Repository Commit : 5e74d8c3-9bfe-4f8f-b142-aaadefbc0dd8
+2025-10-12T10:49:21    OS Type           : bookworm
+2025-10-12T10:49:21    Image Type        : githubactions
+2025-10-12T10:49:21    
+2025-10-12T10:49:21    Primary SDK Storage URL: https://oryx-cdn.microsoft.io
+2025-10-12T10:49:21    Backup SDK Storage URL: https://oryxsdks-cdn.azureedge.net
+2025-10-12T10:49:21    Detecting platforms...
+2025-10-12T10:49:25    Detected following platforms:
+2025-10-12T10:49:26      nodejs: 20.19.3
+2025-10-12T10:49:26    Detected the following frameworks: Express
+2025-10-12T10:49:26    
+2025-10-12T10:49:26    Using intermediate directory '/tmp/8de097cfe426088'.
+2025-10-12T10:49:26    
+2025-10-12T10:49:26    Copying files to the intermediate directory...
+2025-10-12T10:49:26    Done in 0 sec(s).
+2025-10-12T10:49:26    
+2025-10-12T10:49:26    Source directory     : /tmp/8de097cfe426088
+2025-10-12T10:49:27    Destination directory: /home/site/wwwroot
+2025-10-12T10:49:27    
+2025-10-12T10:49:27    Removing existing manifest file
+2025-10-12T10:49:27    Creating directory for command manifest file if it does not exist
+2025-10-12T10:49:27    Creating a manifest file...
+2025-10-12T10:49:27    Node Build Command Manifest file created.
+2025-10-12T10:49:27    
+2025-10-12T10:49:27    Using Node version:
+2025-10-12T10:49:27    v20.19.3
+2025-10-12T10:49:27    
+2025-10-12T10:49:27    Using Npm version:
+2025-10-12T10:49:28    10.8.2
+2025-10-12T10:49:28    
+2025-10-12T10:49:28    Running 'npm install'...
+2025-10-12T10:49:29    
+2025-10-12T10:49:42    npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2025-10-12T10:49:48    
+2025-10-12T10:49:48    added 243 packages, and audited 244 packages in 19s
+2025-10-12T10:49:48    
+2025-10-12T10:49:48    36 packages are looking for funding
+2025-10-12T10:49:48      run `npm fund` for details
+2025-10-12T10:49:48    
+2025-10-12T10:49:48    found 0 vulnerabilities
+2025-10-12T10:49:48    
+2025-10-12T10:49:48    Zipping existing node_modules folder...
+2025-10-12T10:49:58    Done in 10 sec(s).
+2025-10-12T10:49:58    Preparing output...
+2025-10-12T10:49:58    
+2025-10-12T10:49:59    Copying files to destination directory '/home/site/wwwroot'...
+2025-10-12T10:49:59    Done in 1 sec(s).
+2025-10-12T10:49:59    
+2025-10-12T10:49:59    Removing existing manifest file
+2025-10-12T10:49:59    Creating a manifest file...
+2025-10-12T10:49:59    Manifest file created.
+2025-10-12T10:49:59    Copying .ostype to manifest output directory.
+2025-10-12T10:49:59    
+2025-10-12T10:49:59    Done in 33 sec(s).
+2025-10-12T10:50:00  Running post deployment command(s)...
+2025-10-12T10:50:00  
+2025-10-12T10:50:00  Generating summary of Oryx build
+2025-10-12T10:50:01  Parsing the build logs
+2025-10-12T10:50:01  Found 0 issue(s)
+2025-10-12T10:50:02  
+2025-10-12T10:50:02  Build Summary :
+2025-10-12T10:50:03  ===============
+2025-10-12T10:50:03  Errors (0)
+2025-10-12T10:50:04  Warnings (0)
+2025-10-12T10:50:04  
+2025-10-12T10:50:05  Triggering container recycle for OneDeploy by adding/updating restartTrigger.txt to the site root path
+2025-10-12T10:50:05  Deployment successful. deployer = OneDeploy deploymentPath = OneDeploy

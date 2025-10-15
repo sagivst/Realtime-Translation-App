@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<deployment>
+  <id>ad5921d6-2bc1-4861-8cb2-a4723bf0a9c8</id>
+  <author>N/A</author>
+  <deployer>Push-Deployer</deployer>
+  <authorEmail>N/A</authorEmail>
+  <message>Created via a push deployment</message>
+  <progress></progress>
+  <status>Success</status>
+  <statusText></statusText>
+  <lastSuccessEndTime>2025-10-13T08:14:51.607395Z</lastSuccessEndTime>
+  <receivedTime>2025-10-13T08:14:01.4772179Z</receivedTime>
+  <startTime>2025-10-13T08:14:03.8229402Z</startTime>
+  <endTime>2025-10-13T08:14:51.607395Z</endTime>
+  <complete>True</complete>
+  <is_temp>False</is_temp>
+  <is_readonly>True</is_readonly>
+  <buildSummary />
+</deployment>

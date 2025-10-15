@@ -1,0 +1,20 @@
+<step title="Incoming Request" date="2025-10-13T09:14:04.738" instance="332067" url="/api/zipdeploy?isAsync=true" method="POST" type="request" pid="825,1,5" Accept="*/*" Host="realtime-translation-1760218638.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (HOMEBREW)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Content-Length="14836147" x-ms-client-request-id="edb6cc12-a814-11f0-877e-4ebb56bb87e3" x-ms-artifact-checksum="61653ef9fff893d51369af7f16f3186418672a17e2dbe0735d7efb725fe83205" X-ARR-LOG-ID="edb6cc12-a814-11f0-877e-4ebb56bb87e3" CLIENT-IP="84.95.134.101:53656" X-SITE-DEPLOYMENT-ID="realtime-translation-1760218638" WAS-DEFAULT-HOSTNAME="realtime-translation-1760218638.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/zipdeploy?isAsync=true" X-Client-IP="84.95.134.101" X-Client-Port="53656" >
+  <step title="ZipPushDeploy" date="2025-10-13T09:14:05.986" >
+    <step title="ZipDeploy. Extract zip. Remote build." date="2025-10-13T09:14:06.005" /><!-- duration: 4ms -->
+    <step title="None repository commit" date="2025-10-13T09:14:06.021" >
+      <step title="Commit id: 9f337619-115e-4e5c-982f-a99155574333" date="2025-10-13T09:14:06.025" Message="N/A" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 3ms -->
+    </step><!-- duration: 11ms -->
+    <step title="Starting PushDeployAsync" date="2025-10-13T09:14:06.036" /><!-- duration: 4ms -->
+    <step title="Removing node_modules symlink" date="2025-10-13T09:14:06.084" >
+      <step title="Removing _del_node_modules symlink" date="2025-10-13T09:14:06.229" >
+        <step title="Writing artifact to /tmp/zipdeploy/b9a892b9-076e-4761-a91d-24cf3795cb9e.zip" date="2025-10-13T09:14:06.290" >
+          <step title="Writing multipart request body to /tmp/zipdeploy/b9a892b9-076e-4761-a91d-24cf3795cb9e.zip" date="2025-10-13T09:14:06.297" /><!-- duration: 11ms -->
+        </step><!-- duration: 1212ms -->
+        <step title="Removing previous build artifact&apos;s manifest file" date="2025-10-13T09:14:07.513" >
+          <step title="Start deployment in the background" date="2025-10-13T09:14:07.537" >
+            <step title="Acquiring Deployment Lock" date="2025-10-13T09:14:07.581" /><!-- duration: 14ms -->
+            <step title="Acquired Deployment Lock" date="2025-10-13T09:14:07.686" /><!-- duration: 6ms -->
+          </step><!-- duration: 316ms -->
+        </step><!-- duration: 354ms -->
+        <step title="Outgoing response" date="2025-10-13T09:14:07.895" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 4ms -->
+      </step><!-- duration: 1673ms -->

@@ -1,0 +1,26 @@
+2025-10-11T21:56:58  Fetching changes.
+2025-10-11T21:56:58    Starting  LocalZipHandler
+2025-10-11T21:56:58    Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/f7fc98e6-6d1a-4c40-9dd0-232bb1057a93.zip (0.07 MB) to /tmp/zipdeploy/extracted
+2025-10-11T21:57:02  Updating submodules.
+2025-10-11T21:57:02  Preparing deployment for commit id '6578b131-8'.
+2025-10-11T21:57:02  PreDeployment: context.CleanOutputPath False
+2025-10-11T21:57:03  PreDeployment: context.OutputPath /home/site/wwwroot
+2025-10-11T21:57:03  Running custom deployment command...
+2025-10-11T21:57:03  Not setting execute permissions for bash deploy.sh
+2025-10-11T21:57:03  Running deployment command...
+2025-10-11T21:57:03    Command: bash deploy.sh
+2025-10-11T21:57:03    Starting deployment...
+2025-10-11T21:57:03    Installing Node.js dependencies...
+2025-10-11T21:57:05    npm WARN config production Use `--omit=dev` instead.
+2025-10-11T21:57:36    npm WARN deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2025-10-11T21:57:42    
+2025-10-11T21:57:42    added 216 packages, and audited 217 packages in 38s
+2025-10-11T21:57:42    
+2025-10-11T21:57:42    32 packages are looking for funding
+2025-10-11T21:57:43      run `npm fund` for details
+2025-10-11T21:57:43    
+2025-10-11T21:57:43    found 0 vulnerabilities
+2025-10-11T21:57:43    Deployment complete!
+2025-10-11T21:57:43  Running post deployment command(s)...
+2025-10-11T21:57:43  Triggering container recycle for OneDeploy by adding/updating restartTrigger.txt to the site root path
+2025-10-11T21:57:43  Deployment successful. deployer = OneDeploy deploymentPath = OneDeploy

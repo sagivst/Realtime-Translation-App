@@ -1,0 +1,44 @@
+<step title="Incoming Request" date="2025-10-11T22:14:52.571" instance="332067" url="/api/publish?type=zip&amp;async=False" method="POST" type="request" pid="821,1,27" Accept="*/*" Host="realtime-translation-1760218638.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (HOMEBREW)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Cookie="ARRAffinity=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5; ARRAffinitySameSite=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5" Content-Length="76234" x-ms-client-request-id="b15e53f0-a6ef-11f0-9926-4ebb56bb87e3" x-ms-artifact-checksum="06b545fb3527b319b2d26f0a798919fba6b7082f1ee2873ae3a881f6f303943a" X-ARR-LOG-ID="b15e53f0-a6ef-11f0-9926-4ebb56bb87e3" CLIENT-IP="84.95.134.101:55371" X-SITE-DEPLOYMENT-ID="realtime-translation-1760218638" WAS-DEFAULT-HOSTNAME="realtime-translation-1760218638.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip&amp;async=False" X-Client-IP="84.95.134.101" X-Client-Port="55371" >
+  <step title="OneDeploy" date="2025-10-11T22:14:52.610" >
+    <step title="Starting PushDeployAsync" date="2025-10-11T22:14:52.618" /><!-- duration: 5ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/0773763e-15db-4c58-8f90-36f857ab1583.zip" date="2025-10-11T22:14:52.630" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/0773763e-15db-4c58-8f90-36f857ab1583.zip" date="2025-10-11T22:14:52.640" /><!-- duration: 3ms -->
+    </step><!-- duration: 61ms -->
+    <step title="Attempting to fetch target branch HEAD" date="2025-10-11T22:14:52.702" /><!-- duration: 3ms -->
+    <step title="Acquiring Deployment Lock" date="2025-10-11T22:14:52.709" /><!-- duration: 4ms -->
+    <step title="Acquired Deployment Lock" date="2025-10-11T22:14:52.757" /><!-- duration: 3ms -->
+    <step title="Performing fetch based deployment" date="2025-10-11T22:14:52.770" >
+      <step title="Creating temporary deployment" date="2025-10-11T22:14:52.774" /><!-- duration: 55ms -->
+      <step title="Releasing Deployment Lock" date="2025-10-11T22:14:54.027" /><!-- duration: 6ms -->
+      <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/0773763e-15db-4c58-8f90-36f857ab1583.zip (0.07 MB) to /tmp/zipdeploy/extracted" date="2025-10-11T22:14:54.060" >
+        <step title="ChmodRecursive Process exited with total time taken in ms: 58" date="2025-10-11T22:14:55.090" /><!-- duration: 6ms -->
+      </step><!-- duration: 1040ms -->
+      <step title="None repository commit" date="2025-10-11T22:14:55.111" >
+        <step title="Commit id: 11e43bb8-53ee-4b48-a68c-93bb314403ea" date="2025-10-11T22:14:55.114" Message="OneDeploy" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 4ms -->
+      </step><!-- duration: 10ms -->
+      <step title="Deployment timer started" date="2025-10-11T22:14:57.124" >
+        <step title="DeploymentManager.Deploy(id:11e43bb8-53ee-4b48-a68c-93bb314403ea)" date="2025-10-11T22:14:57.131" >
+          <step title="Collecting changeset information" date="2025-10-11T22:14:57.156" /><!-- duration: 95ms -->
+          <step title="Updating submodules" date="2025-10-11T22:14:57.256" /><!-- duration: 1152ms -->
+          <step title="Determining deployment builder" date="2025-10-11T22:14:58.650" >
+            <step title="Builder is OryxBuilder" date="2025-10-11T22:14:58.665" /><!-- duration: 3ms -->
+          </step><!-- duration: 22ms -->
+          <step title="PreDeployment: context.CleanOutputPath False" date="2025-10-11T22:14:58.738" >
+            <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2025-10-11T22:14:58.872" >
+              <step title="Building" date="2025-10-11T22:14:59.029" >
+                <step title="Executing external process" date="2025-10-11T22:14:59.392" type="process" path="bash" arguments="-c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de09139da18f68 -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" /><!-- duration: 48284ms -->
+                <step title="Using GenericDeploymentLogParser" date="2025-10-11T22:15:48.123" /><!-- duration: 3ms -->
+                <step title="Modified file to trigger a restart of the app container." date="2025-10-11T22:15:49.623" /><!-- duration: 3ms -->
+                <step title="Skip function trigger and logicapp sync because function is not enabled." date="2025-10-11T22:15:49.632" /><!-- duration: 6ms -->
+              </step><!-- duration: 51627ms -->
+            </step><!-- duration: 51842ms -->
+            <step title="Cleaning up temp files" date="2025-10-11T22:15:50.718" /><!-- duration: 1281ms -->
+            <step title="Cleaning up temp files" date="2025-10-11T22:15:52.041" /><!-- duration: 544ms -->
+            <step title="Reloading status file with latest updates" date="2025-10-11T22:15:52.644" >
+              <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2025-10-11T22:15:52.664" /><!-- duration: 89ms -->
+            </step><!-- duration: 128ms -->
+            <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2025-10-11T22:15:52.802" /><!-- duration: 13ms -->
+          </step><!-- duration: 54235ms -->
+        </step><!-- duration: 55913ms -->
+        <step title="Outgoing response" date="2025-10-11T22:15:53.101" type="response" statusCode="200" statusText="OK" /><!-- duration: 4ms -->
+      </step><!-- duration: 55998ms -->

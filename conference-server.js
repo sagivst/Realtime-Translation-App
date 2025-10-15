@@ -79,6 +79,9 @@ const participants = new Map();
 // Store user profiles for HMLCP
 const userProfiles = new Map(); // key: userId_language, value: { profile, uloLayer }
 
+// Store streaming Deepgram connections per socket
+const streamingConnections = new Map(); // key: socket.id, value: { connection, customVocab }
+
 // Language mapping for services
 const languageMap = {
   'en': { name: 'English', deepgram: 'en-US', deepl: 'en-US', azure: 'en-US' },
@@ -245,6 +248,233 @@ async function getUserProfile(userId, language) {
   return userProfiles.get(key);
 }
 
+// Create streaming Deepgram connection for real-time STT
+async function createStreamingConnection(socket, participant) {
+  if (!deepgramApiKey) {
+    console.warn('[Streaming STT] Deepgram API key not set');
+    return null;
+  }
+
+  // Get user profile and custom vocabulary for HMLCP BEFORE creating connection
+  const { profile, uloLayer, patternExtractor } = await getUserProfile(
+    participant.username,
+    participant.language
+  );
+  const customVocab = uloLayer.generateCustomVocabulary();
+
+  const deepgram = createClient(deepgramApiKey);
+
+  // Configure streaming options with HMLCP custom vocabulary
+  const options = {
+    model: 'nova-2',
+    language: languageMap[participant.language]?.deepgram || 'en-US',
+    smart_format: true,
+    punctuate: true,
+    interim_results: false,  // Only get final results for accuracy
+    endpointing: 300,  // 300ms silence to finalize utterance (faster than 800ms)
+    utterance_end_ms: 1000  // Max 1 second to close utterance
+  };
+
+  // Add HMLCP custom vocabulary if available
+  if (customVocab && customVocab.length > 0) {
+    options.keywords = customVocab.map(v => `${v.phrase}:${v.boost}`);
+    console.log(`[Streaming STT] ${participant.username}: Using ${customVocab.length} custom vocabulary terms`);
+  }
+
+  // Create live streaming connection and attach error handler IMMEDIATELY
+  let connection;
+  try {
+    connection = deepgram.listen.live(options);
+
+    // CRITICAL: Attach error handler IMMEDIATELY in same tick to catch early errors
+    connection.on('Error', (error) => {
+      console.error(`[Streaming STT] ${participant.username}: Connection error:`, error.message);
+      streamingConnections.delete(socket.id);
+      socket.emit('pipeline-log', {
+        type: 'client',
+        stage: 'error',
+        message: `Streaming STT error - using batch mode`,
+        timestamp: Date.now()
+      });
+    });
+
+    // Increase max listeners to avoid warnings
+    connection.setMaxListeners(20);
+
+  } catch (error) {
+    console.error(`[Streaming STT] ${participant.username}: Failed to create connection:`, error.message);
+    return null;
+  }
+
+  // Handle connection close
+  connection.on('Close', () => {
+    console.log(`[Streaming STT] ${participant.username}: Connection closed`);
+    streamingConnections.delete(socket.id);
+  });
+
+  // Handle transcription results
+  connection.on('Results', async (data) => {
+    const transcript = data.channel?.alternatives[0]?.transcript;
+
+    if (!transcript || transcript.trim() === '') {
+      return;  // Skip empty transcriptions
+    }
+
+    const confidence = data.channel?.alternatives[0]?.confidence || 0;
+    const isFinal = data.is_final;
+
+    // Only process final results
+    if (isFinal) {
+      const startTime = Date.now();
+      console.log(`[Streaming STT] ${participant.username}: "${transcript}" (confidence: ${(confidence * 100).toFixed(1)}%)`);
+
+      // Log STT complete
+      socket.emit('pipeline-log', {
+        type: 'client',
+        stage: 'stt-complete',
+        message: `Speech recognized: "${transcript}"`,
+        timestamp: Date.now()
+      });
+
+      // HMLCP: Apply ULO layer for personalized processing
+      const processedTranscription = uloLayer.apply(transcript);
+
+      // Store sample for learning
+      profile.addTextSample(transcript);
+
+      // Log ULO processing if modified
+      if (processedTranscription !== transcript) {
+        console.log(`[HMLCP] ${participant.username}: ULO applied: "${transcript}" → "${processedTranscription}"`);
+        socket.emit('pipeline-log', {
+          type: 'client',
+          stage: 'hmlcp-ulo',
+          message: `Personalized processing applied`,
+          timestamp: Date.now()
+        });
+      }
+
+      const finalTranscription = processedTranscription;
+
+      // Send transcription to speaker
+      socket.emit('transcription-result', {
+        text: finalTranscription,
+        rawText: transcript,
+        confidence,
+        language: participant.language
+      });
+
+      // Get room participants for translation
+      const room = rooms.get(participant.roomId);
+      if (!room) return;
+
+      // Translate and synthesize for each other participant
+      const translationPromises = Array.from(room.participants)
+        .map(participantId => participants.get(participantId))
+        .filter(p => {
+          if (!p || p.id === socket.id) return false;  // Skip speaker
+          // ECHO PREVENTION: Skip if target has same language (no translation needed)
+          if (p.language === participant.language) {
+            console.log(`[Echo Prevention] Skipping ${p.username} - same language as ${participant.username} (${participant.language})`);
+            return false;
+          }
+          return true;
+        })
+        .map(async (targetParticipant) => {
+          try {
+            const transStart = Date.now();
+
+            // Translate
+            const translatedText = await translateText(
+              finalTranscription,
+              participant.language,
+              targetParticipant.language
+            );
+
+            const transEnd = Date.now();
+            const transDuration = transEnd - transStart;
+
+            // TTS
+            const ttsStart = Date.now();
+            const audioData = await synthesizeSpeech(
+              translatedText,
+              targetParticipant.language
+            );
+
+            const ttsEnd = Date.now();
+            const ttsDuration = ttsEnd - ttsStart;
+            const totalLatency = Date.now() - startTime;
+
+            // Calculate STT time as the remainder (STT happened before startTime was set)
+            // In streaming mode, STT time is from audio send to transcript receipt
+            // We approximate it as total - (translation + tts)
+            const sttDuration = totalLatency - transDuration - ttsDuration;
+
+            console.log(`[Streaming] ${participant.username} → ${targetParticipant.username}: ${totalLatency}ms total (STT: ${sttDuration}ms, Trans: ${transDuration}ms, TTS: ${ttsDuration}ms)`);
+
+            // Send to target participant
+            io.to(targetParticipant.id).emit('translated-audio', {
+              originalText: finalTranscription,
+              rawTranscription: transcript,
+              translatedText,
+              audioData: audioData ? audioData.toString('base64') : null,
+              speakerUsername: participant.username,
+              speakerLanguage: participant.language,
+              latency: totalLatency,
+              timing: {
+                stt: sttDuration,
+                translation: transDuration,
+                tts: ttsDuration,
+                total: totalLatency
+              }
+            });
+
+            io.to(targetParticipant.id).emit('pipeline-log', {
+              type: 'client',
+              stage: 'complete',
+              message: `✓ Complete: ${totalLatency}ms (Trans: ${transDuration}ms, TTS: ${ttsDuration}ms)`,
+              timestamp: Date.now()
+            });
+
+          } catch (error) {
+            console.error(`[Streaming] ${participant.username} → ${targetParticipant.username}: Error:`, error);
+          }
+        });
+
+      await Promise.all(translationPromises);
+
+      socket.emit('pipeline-log', {
+        type: 'client',
+        stage: 'speaker-confirmed',
+        message: `Your speech sent to ${translationPromises.length} participant(s)`,
+        timestamp: Date.now()
+      });
+    }
+  });
+
+  // Open the connection
+  connection.on('Open', () => {
+    console.log(`[Streaming STT] ${participant.username}: Connection opened successfully`);
+    socket.emit('pipeline-log', {
+      type: 'client',
+      stage: 'info',
+      message: `✓ Streaming mode active (low-latency)`,
+      timestamp: Date.now()
+    });
+  });
+
+  // Store connection
+  streamingConnections.set(socket.id, {
+    connection,
+    customVocab,
+    profile,
+    uloLayer,
+    patternExtractor
+  });
+
+  console.log(`[Streaming STT] ${participant.username}: Streaming connection created`);
+  return connection;
+}
+
 // Socket.io connection handling
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
@@ -293,163 +523,130 @@ io.on('connection', (socket) => {
       roomId,
       participants: currentParticipants
     });
+
+    // Streaming STT temporarily disabled - API key authentication issues in production context
+    // The standalone test passes, but server crashes with "non-101 status code" error
+    // This suggests the API key works in isolation but not in server context
+    // Falling back to stable batch mode (~1500-2400ms latency)
+    const participant = participants.get(socket.id);
+    if (participant) {
+      console.log(`[Mode] Using batch mode for ${participant.username} (streaming disabled due to auth issues)`);
+      socket.emit('pipeline-log', {
+        type: 'client',
+        stage: 'info',
+        message: `⚠️ Batch mode active (~1500ms latency)`,
+        timestamp: Date.now()
+      });
+    }
+
+    // To re-enable streaming after fixing API key permissions:
+    // 1. Get permanent Deepgram API key with "Live Transcription" permission
+    // 2. Update .env file with new key
+    // 3. Uncomment the code below (lines 520-542)
+    // 4. Restart server
+
+    /*
+    const participant = participants.get(socket.id);
+    if (participant) {
+      createStreamingConnection(socket, participant)
+        .then(connection => {
+          if (connection) {
+            console.log(`[Mode] ✅ Streaming mode enabled for ${participant.username}`);
+          } else {
+            console.log(`[Mode] ⚠️ Streaming failed, falling back to batch mode for ${participant.username}`);
+            socket.emit('pipeline-log', {
+              type: 'client',
+              stage: 'info',
+              message: `⚠️ Batch mode active (streaming unavailable)`,
+              timestamp: Date.now()
+            });
+          }
+        })
+        .catch(error => {
+          console.error(`[Mode] Error creating streaming connection:`, error);
+          socket.emit('pipeline-log', {
+            type: 'client',
+            stage: 'info',
+            message: `⚠️ Batch mode active (streaming error)`,
+            timestamp: Date.now()
+          });
+        });
+    }
+    */
   });
 
-  // Handle audio stream for transcription
+  // Handle audio stream - feed to Deepgram Live connection or fallback to batch
   socket.on('audio-stream', async (data) => {
-    const startTime = Date.now();
     const { audioBuffer, roomId } = data;
+    const streamData = streamingConnections.get(socket.id);
     const participant = participants.get(socket.id);
 
     if (!participant) return;
 
-    const timing = {
-      start: startTime,
-      audioReceived: startTime,
-      sttStart: 0,
-      sttEnd: 0,
-      translationStart: 0,
-      translationEnd: 0,
-      ttsStart: 0,
-      ttsEnd: 0,
-      total: 0
-    };
-
-    try {
-      // Log: Audio received
-      console.log(`[${participant.username}] Audio chunk received (${audioBuffer.byteLength} bytes)`);
-      socket.emit('pipeline-log', {
-        type: 'client',
-        stage: 'audio-received',
-        message: `Audio captured (${Math.round(audioBuffer.byteLength / 1024)}KB)`,
-        timestamp: Date.now()
-      });
-
-      // HMLCP: Get user profile and custom vocabulary BEFORE transcription
-      const { profile, uloLayer, patternExtractor } = await getUserProfile(
-        participant.username,
-        participant.language
-      );
-      const customVocab = uloLayer.generateCustomVocabulary();
-
-      // Step 1: Transcribe with Deepgram (STT) using HMLCP custom vocabulary
-      timing.sttStart = Date.now();
-      console.log(`[${participant.username}] Starting STT (Deepgram)...`);
-      socket.emit('pipeline-log', {
-        type: 'room',
-        stage: 'stt-start',
-        message: `Starting speech-to-text (${participant.language})`,
-        timestamp: Date.now()
-      });
-
-      const { text: transcription, confidence } = await transcribeAudio(
-        Buffer.from(audioBuffer),
-        participant.language,
-        customVocab  // HMLCP: Pass custom vocabulary to Deepgram
-      );
-
-      timing.sttEnd = Date.now();
-      const sttDuration = timing.sttEnd - timing.sttStart;
-
-      if (!transcription || transcription.trim() === '') {
-        console.log(`[${participant.username}] Empty transcription, skipping`);
-        socket.emit('pipeline-log', {
-          type: 'client',
-          stage: 'stt-empty',
-          message: 'No speech detected',
-          timestamp: Date.now()
-        });
-        return;
+    // Try streaming mode first
+    if (streamData && streamData.connection) {
+      try {
+        // Send audio chunk to Deepgram Live API
+        streamData.connection.send(Buffer.from(audioBuffer));
+      } catch (error) {
+        console.error(`[Streaming] Error sending audio:`, error);
       }
+    } else {
+      // Fallback to batch mode if streaming not available
+      // This prevents system from breaking if Deepgram Live API isn't available
+      console.log(`[Batch Mode] Processing audio for ${participant.username} (streaming unavailable)`);
 
-      console.log(`[${participant.username}] Transcribed (${sttDuration}ms): "${transcription}"`);
-      socket.emit('pipeline-log', {
-        type: 'client',
-        stage: 'stt-complete',
-        message: `Speech recognized: "${transcription}"`,
-        duration: sttDuration,
-        timestamp: Date.now()
-      });
+      try {
+        const { profile, uloLayer } = await getUserProfile(
+          participant.username,
+          participant.language
+        );
+        const customVocab = uloLayer.generateCustomVocabulary();
 
-      // HMLCP: Apply ULO layer for personalized linguistic processing
-      // (profile already loaded above before transcription)
-      const processedTranscription = uloLayer.apply(transcription);
+        const startTime = Date.now();
+        const sttStart = Date.now();
+        const { text: transcription, confidence } = await transcribeAudio(
+          Buffer.from(audioBuffer),
+          participant.language,
+          customVocab
+        );
 
-      // Store transcription sample for future pattern analysis
-      profile.addTextSample(transcription);
+        const sttEnd = Date.now();
+        const sttDuration = sttEnd - sttStart;
 
-      // Log ULO processing if text was modified
-      if (processedTranscription !== transcription) {
-        console.log(`[HMLCP] ULO applied: "${transcription}" → "${processedTranscription}"`);
-        socket.emit('pipeline-log', {
-          type: 'client',
-          stage: 'hmlcp-ulo',
-          message: `Personalized processing applied`,
-          timestamp: Date.now()
+        if (!transcription || transcription.trim() === '') {
+          return;
+        }
+
+        const processedTranscription = uloLayer.apply(transcription);
+        profile.addTextSample(transcription);
+
+        socket.emit('transcription-result', {
+          text: processedTranscription,
+          rawText: transcription,
+          confidence,
+          language: participant.language
         });
-      }
 
-      // Use processed transcription for translations
-      const finalTranscription = processedTranscription;
+        // Translate for other participants
+        const room = rooms.get(roomId);
+        if (!room) return;
 
-      // Get all participants in the room
-      const room = rooms.get(roomId);
-      if (!room) return;
-
-      // Step 2 & 3: Translate and synthesize for each participant
-      const translationPromises = Array.from(room.participants)
-        .map(participantId => participants.get(participantId))
-        .filter(p => p && p.id !== socket.id)
-        .map(async (targetParticipant) => {
-          try {
+        const translationPromises = Array.from(room.participants)
+          .map(participantId => participants.get(participantId))
+          .filter(p => p && p.id !== socket.id)  // Skip speaker only
+          .map(async (targetParticipant) => {
             const transStart = Date.now();
-            console.log(`[${participant.username} → ${targetParticipant.username}] Starting translation (${participant.language} → ${targetParticipant.language})...`);
-
-            // Send log to both sender and receiver
-            socket.emit('pipeline-log', {
-              type: 'room',
-              stage: 'translation-start',
-              message: `Translating to ${targetParticipant.username}'s language (${targetParticipant.language})`,
-              timestamp: Date.now()
-            });
-
-            io.to(targetParticipant.id).emit('pipeline-log', {
-              type: 'client',
-              stage: 'translation-start',
-              message: `Translating ${participant.username}'s speech to your language`,
-              timestamp: Date.now()
-            });
-
-            // Translate text with DeepL (using processed transcription)
             const translatedText = await translateText(
-              finalTranscription,
+              processedTranscription,
               participant.language,
               targetParticipant.language
             );
 
             const transEnd = Date.now();
             const transDuration = transEnd - transStart;
-            console.log(`[${participant.username} → ${targetParticipant.username}] Translated (${transDuration}ms): "${translatedText}"`);
 
-            io.to(targetParticipant.id).emit('pipeline-log', {
-              type: 'client',
-              stage: 'translation-complete',
-              message: `Translation complete: "${translatedText}"`,
-              duration: transDuration,
-              timestamp: Date.now()
-            });
-
-            // Synthesize speech with Azure TTS
             const ttsStart = Date.now();
-            console.log(`[${participant.username} → ${targetParticipant.username}] Starting TTS (Azure)...`);
-
-            io.to(targetParticipant.id).emit('pipeline-log', {
-              type: 'room',
-              stage: 'tts-start',
-              message: `Generating speech in your language`,
-              timestamp: Date.now()
-            });
-
             const audioData = await synthesizeSpeech(
               translatedText,
               targetParticipant.language
@@ -459,20 +656,9 @@ io.on('connection', (socket) => {
             const ttsDuration = ttsEnd - ttsStart;
             const totalLatency = Date.now() - startTime;
 
-            console.log(`[${participant.username} → ${targetParticipant.username}] TTS complete (${ttsDuration}ms), Total: ${totalLatency}ms`);
-
-            io.to(targetParticipant.id).emit('pipeline-log', {
-              type: 'client',
-              stage: 'tts-complete',
-              message: `Speech generated, playing audio`,
-              duration: ttsDuration,
-              timestamp: Date.now()
-            });
-
-            // Send to specific participant
             io.to(targetParticipant.id).emit('translated-audio', {
-              originalText: finalTranscription, // Use processed version for display
-              rawTranscription: transcription, // Include raw for debugging
+              originalText: processedTranscription,
+              rawTranscription: transcription,
               translatedText,
               audioData: audioData ? audioData.toString('base64') : null,
               speakerUsername: participant.username,
@@ -485,51 +671,12 @@ io.on('connection', (socket) => {
                 total: totalLatency
               }
             });
+          });
 
-            io.to(targetParticipant.id).emit('pipeline-log', {
-              type: 'client',
-              stage: 'complete',
-              message: `✓ Complete pipeline: ${totalLatency}ms (STT: ${sttDuration}ms, Trans: ${transDuration}ms, TTS: ${ttsDuration}ms)`,
-              timestamp: Date.now()
-            });
-
-          } catch (error) {
-            console.error(`[${participant.username} → ${targetParticipant.username}] Pipeline error:`, error);
-            io.to(targetParticipant.id).emit('pipeline-log', {
-              type: 'client',
-              stage: 'error',
-              message: `Error in translation pipeline: ${error.message}`,
-              timestamp: Date.now()
-            });
-          }
-        });
-
-      await Promise.all(translationPromises);
-
-      // Also send processed transcription to speaker for confirmation
-      socket.emit('transcription-result', {
-        text: finalTranscription,
-        rawText: transcription,
-        confidence,
-        language: participant.language
-      });
-
-      socket.emit('pipeline-log', {
-        type: 'client',
-        stage: 'speaker-confirmed',
-        message: `Your speech sent to ${translationPromises.length} participant(s)`,
-        timestamp: Date.now()
-      });
-
-    } catch (error) {
-      console.error(`[${participant.username}] Audio processing error:`, error);
-      socket.emit('pipeline-log', {
-        type: 'client',
-        stage: 'error',
-        message: `Error: ${error.message}`,
-        timestamp: Date.now()
-      });
-      socket.emit('error', { message: 'Failed to process audio' });
+        await Promise.all(translationPromises);
+      } catch (error) {
+        console.error(`[Batch Mode] Error:`, error);
+      }
     }
   });
 
@@ -618,6 +765,18 @@ io.on('connection', (socket) => {
   // Handle disconnect
   socket.on('disconnect', () => {
     const participant = participants.get(socket.id);
+
+    // Close streaming Deepgram connection
+    const streamData = streamingConnections.get(socket.id);
+    if (streamData && streamData.connection) {
+      try {
+        streamData.connection.finish();
+        console.log(`[Streaming STT] Connection closed for ${participant?.username || socket.id}`);
+      } catch (error) {
+        console.error(`[Streaming STT] Error closing connection:`, error);
+      }
+      streamingConnections.delete(socket.id);
+    }
 
     if (participant) {
       const { roomId, username } = participant;

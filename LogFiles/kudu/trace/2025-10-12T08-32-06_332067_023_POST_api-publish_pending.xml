@@ -1,0 +1,46 @@
+<step title="Incoming Request" date="2025-10-12T08:32:06.872" instance="332067" url="/api/publish?type=zip&amp;async=False" method="POST" type="request" pid="821,1,58" Accept="*/*" Host="realtime-translation-1760218638.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (HOMEBREW)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Cookie="ARRAffinity=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5; ARRAffinitySameSite=332067a91bdd24628c638aab5850d26e4718ef363ca6911cfdca832f38a2acb5" Content-Length="111181" x-ms-client-request-id="e99729ee-a745-11f0-8eb8-4ebb56bb87e3" x-ms-artifact-checksum="baafc2b888b9fd1e0f4e246a8ccce286bc5994f5d1b89ad90e2e7ee69b680f20" X-ARR-LOG-ID="e99729ee-a745-11f0-8eb8-4ebb56bb87e3" CLIENT-IP="84.95.134.101:63634" X-SITE-DEPLOYMENT-ID="realtime-translation-1760218638" WAS-DEFAULT-HOSTNAME="realtime-translation-1760218638.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip&amp;async=False" X-Client-IP="84.95.134.101" X-Client-Port="63634" >
+  <step title="OneDeploy" date="2025-10-12T08:32:06.906" >
+    <step title="Starting PushDeployAsync" date="2025-10-12T08:32:06.927" /><!-- duration: 15ms -->
+    <step title="Removing node_modules symlink" date="2025-10-12T08:32:07.080" >
+      <step title="Writing artifact to /tmp/zipdeploy/2659d994-69f8-4c7b-b865-dfdafb3a1815.zip" date="2025-10-12T08:32:07.487" >
+        <step title="Writing multipart request body to /tmp/zipdeploy/2659d994-69f8-4c7b-b865-dfdafb3a1815.zip" date="2025-10-12T08:32:07.494" /><!-- duration: 12ms -->
+      </step><!-- duration: 106ms -->
+      <step title="Removing previous build artifact&apos;s manifest file" date="2025-10-12T08:32:07.602" >
+        <step title="Attempting to fetch target branch HEAD" date="2025-10-12T08:32:07.625" /><!-- duration: 3ms -->
+        <step title="Acquiring Deployment Lock" date="2025-10-12T08:32:07.647" /><!-- duration: 3ms -->
+        <step title="Acquired Deployment Lock" date="2025-10-12T08:32:07.790" /><!-- duration: 5ms -->
+        <step title="Performing fetch based deployment" date="2025-10-12T08:32:07.818" >
+          <step title="Creating temporary deployment" date="2025-10-12T08:32:07.837" /><!-- duration: 306ms -->
+          <step title="Releasing Deployment Lock" date="2025-10-12T08:32:09.740" /><!-- duration: 49ms -->
+          <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/2659d994-69f8-4c7b-b865-dfdafb3a1815.zip (0.11 MB) to /tmp/zipdeploy/extracted" date="2025-10-12T08:32:09.924" >
+            <step title="ChmodRecursive Process exited with total time taken in ms: 223" date="2025-10-12T08:32:10.744" /><!-- duration: 56ms -->
+          </step><!-- duration: 923ms -->
+          <step title="None repository commit" date="2025-10-12T08:32:10.908" >
+            <step title="Commit id: 831086ba-bc62-4c2e-801b-738e0b26348c" date="2025-10-12T08:32:10.925" Message="OneDeploy" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 39ms -->
+          </step><!-- duration: 68ms -->
+          <step title="Deployment timer started" date="2025-10-12T08:32:13.131" >
+            <step title="DeploymentManager.Deploy(id:831086ba-bc62-4c2e-801b-738e0b26348c)" date="2025-10-12T08:32:13.188" >
+              <step title="Collecting changeset information" date="2025-10-12T08:32:13.269" /><!-- duration: 286ms -->
+              <step title="Updating submodules" date="2025-10-12T08:32:13.574" /><!-- duration: 1517ms -->
+              <step title="Determining deployment builder" date="2025-10-12T08:32:16.467" >
+                <step title="Builder is OryxBuilder" date="2025-10-12T08:32:16.619" /><!-- duration: 32ms -->
+              </step><!-- duration: 312ms -->
+              <step title="PreDeployment: context.CleanOutputPath False" date="2025-10-12T08:32:17.097" >
+                <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2025-10-12T08:32:17.771" >
+                  <step title="Building" date="2025-10-12T08:32:18.594" >
+                    <step title="Executing external process" date="2025-10-12T08:32:19.883" type="process" path="bash" arguments="-c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform nodejs --platform-version 20 -p virtualenv_name= --log-file /tmp/build-debug.log  -i /tmp/8de0969da1fa9b2 -p compress_node_modules=tar-gz | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" /><!-- duration: 47076ms -->
+                    <step title="Using GenericDeploymentLogParser" date="2025-10-12T08:33:07.483" /><!-- duration: 7ms -->
+                    <step title="Modified file to trigger a restart of the app container." date="2025-10-12T08:33:08.917" /><!-- duration: 5ms -->
+                    <step title="Skip function trigger and logicapp sync because function is not enabled." date="2025-10-12T08:33:08.931" /><!-- duration: 3ms -->
+                  </step><!-- duration: 51369ms -->
+                </step><!-- duration: 52212ms -->
+                <step title="Cleaning up temp files" date="2025-10-12T08:33:09.987" /><!-- duration: 895ms -->
+                <step title="Cleaning up temp files" date="2025-10-12T08:33:10.886" /><!-- duration: 524ms -->
+                <step title="Reloading status file with latest updates" date="2025-10-12T08:33:11.501" >
+                  <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2025-10-12T08:33:11.521" /><!-- duration: 63ms -->
+                </step><!-- duration: 86ms -->
+                <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2025-10-12T08:33:11.593" /><!-- duration: 3ms -->
+              </step><!-- duration: 54563ms -->
+            </step><!-- duration: 58478ms -->
+            <step title="Outgoing response" date="2025-10-12T08:33:11.674" type="response" statusCode="200" statusText="OK" /><!-- duration: 6ms -->
+          </step><!-- duration: 58553ms -->

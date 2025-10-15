@@ -1,0 +1,31 @@
+<step title="BackgroundTrace" date="2025-10-11T21:39:13.518" instance="332067" url="/api/zipdeploy" method="POST" >
+  <step title="Creating temporary deployment - FetchDeploymentManager" date="2025-10-11T21:39:13.645" /><!-- duration: 3ms -->
+  <step title="Creating temporary deployment" date="2025-10-11T21:39:13.652" /><!-- duration: 133ms -->
+  <step title="Performing fetch based deployment" date="2025-10-11T21:39:13.929" >
+    <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/439041e3-c020-4194-947b-9da9dc74a5a0.zip (11.11 MB) to /tmp/zipdeploy/extracted" date="2025-10-11T21:39:15.089" >
+      <step title="ChmodRecursive Process exited with total time taken in ms: 69" date="2025-10-11T21:39:15.299" /><!-- duration: 3ms -->
+    </step><!-- duration: 218ms -->
+    <step title="Deployment timer started" date="2025-10-11T21:39:17.316" >
+      <step title="DeploymentManager.Deploy(id:b10a7867-ef7b-41e7-92f2-97ce747a7cd9)" date="2025-10-11T21:39:17.324" >
+        <step title="Collecting changeset information" date="2025-10-11T21:39:17.382" /><!-- duration: 115ms -->
+        <step title="Updating submodules" date="2025-10-11T21:39:17.505" /><!-- duration: 1114ms -->
+        <step title="Determining deployment builder" date="2025-10-11T21:39:18.849" >
+          <step title="Builder is CustomBuilder" date="2025-10-11T21:39:18.943" /><!-- duration: 5ms -->
+        </step><!-- duration: 103ms -->
+        <step title="PreDeployment: context.CleanOutputPath False" date="2025-10-11T21:39:18.995" >
+          <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2025-10-11T21:39:19.109" >
+            <step title="Building" date="2025-10-11T21:39:19.262" >
+              <step title="Executing external process" date="2025-10-11T21:39:20.081" type="process" path="starter.sh" arguments="bash deploy.sh" /><!-- duration: 36038ms -->
+              <step title="Triggering recycle (preview mode disabled)." date="2025-10-11T21:39:56.386" /><!-- duration: 16ms -->
+              <step title="Modified file to trigger a restart of the app container." date="2025-10-11T21:39:56.482" /><!-- duration: 18ms -->
+              <step title="Skip function trigger and logicapp sync because function is not enabled." date="2025-10-11T21:39:56.514" /><!-- duration: 40ms -->
+            </step><!-- duration: 38022ms -->
+          </step><!-- duration: 38203ms -->
+          <step title="Cleaning up temp files" date="2025-10-11T21:39:57.323" /><!-- duration: 31ms -->
+          <step title="Cleaning up temp files" date="2025-10-11T21:39:57.365" /><!-- duration: 519ms -->
+          <step title="Reloading status file with latest updates" date="2025-10-11T21:39:57.938" >
+            <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2025-10-11T21:39:57.944" /><!-- duration: 102ms -->
+          </step><!-- duration: 114ms -->
+          <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2025-10-11T21:39:58.059" /><!-- duration: 4ms -->
+        </step><!-- duration: 39145ms -->
+      </step><!-- duration: 40837ms -->
